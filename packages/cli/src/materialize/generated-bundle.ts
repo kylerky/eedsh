@@ -12,7 +12,7 @@ import type * as PlatformError from 'effect/PlatformError'
 import * as Result from 'effect/Result'
 import { writeFileAtomic } from '../internal/atomic-write'
 import { sha256 } from '../internal/sha256'
-import { emitPatchesYaml, type MalformedExpression } from './yaml'
+import { emitPatchesYaml, type MalformedExpression } from './yaml-adapter'
 
 /** The generated bundle's package name. */
 export const GENERATED_PACKAGE_NAME = '@eedsh/generated'

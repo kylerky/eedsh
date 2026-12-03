@@ -8,9 +8,9 @@
 import { isAbsolute, relative, sep } from 'node:path'
 import type { AuthoringSite, DshBridge, PatchGroupProvenance } from '@eedsh/config'
 import type { ProfilePlan } from '@eedsh/plan'
+import { formatFailure, loadPatchesYaml } from '@eedsh/plugin-bundle'
 import { Effect, Layer, Option, Schema } from 'effect'
 import * as Result from 'effect/Result'
-import * as yaml from 'js-yaml'
 import { PreflightFailure } from './internal/effect/errors'
 import {
   BundleResolver,
@@ -20,7 +20,6 @@ import {
 } from './internal/effect/services'
 import { readRecord } from './internal/schema-readers'
 import type { GeneratedBundle } from './materialize/generated-bundle'
-import { entryListSchema } from './materialize/yaml-schema'
 
 /** The selected DSH's entry composer. */
 type ComposeEntries = DshBridge['composeEntries']
@@ -321,20 +320,13 @@ export function parseGeneratedLayers(
   for (const [index, file] of files.entries()) {
     const position = index + 1
     const group = `generated #${position}`
-    const parsed = Result.try({
-      try: () => yaml.load(file.content, { schema: entryListSchema }),
-      catch: (cause) => fail(`cannot parse ${group}: ${String(cause)}`),
-    })
-    if (Result.isFailure(parsed)) return Result.fail(parsed.failure)
-    const decoded = Schema.decodeUnknownOption(patchListSchema)(parsed.success)
+    const parsed = loadPatchesYaml(file.content)
+    if (parsed._tag === 'Failure') {
+      return Result.fail(fail(`cannot parse ${group}: ${formatFailure(parsed.failure)}`))
+    }
+    const decoded = Schema.decodeUnknownOption(patchListSchema)(parsed.value)
     if (Option.isNone(decoded)) {
-      return Result.fail(
-        fail(
-          Array.isArray(parsed.success)
-            ? `${group} contains a non-object patch entry`
-            : `${group} must be a top-level YAML array of patch entries`,
-        ),
-      )
+      return Result.fail(fail(`${group} contains a non-object patch entry`))
     }
     const entries = decoded.value.map((entry) => readRecord(entry))
     for (const entry of entries) {

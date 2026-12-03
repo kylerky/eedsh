@@ -193,6 +193,9 @@ importers:
       '@eedsh/plan':
         specifier: workspace:*
         version: link:../plan
+      '@eedsh/plugin-bundle':
+        specifier: workspace:*
+        version: link:../plugin-bundle
       '@eedsh/runtime':
         specifier: workspace:*
         version: link:../runtime

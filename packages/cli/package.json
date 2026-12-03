@@ -21,6 +21,7 @@
     "@deepseek-ai/node-addon-system": "0.1.2",
     "@eedsh/config": "workspace:*",
     "@eedsh/plan": "workspace:*",
+    "@eedsh/plugin-bundle": "workspace:*",
     "@eedsh/runtime": "workspace:*",
     "chokidar": "4.0.3",
     "effect": "4.0.6",

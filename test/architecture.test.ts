@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const packages = ['plan', 'config', 'cli', 'runtime'] as const
+const packages = ['plan', 'config', 'plugin-bundle', 'cli', 'runtime'] as const
 
 type PackageName = (typeof packages)[number]
 
@@ -290,6 +290,53 @@ describe('package boundaries', () => {
       expect(ALLOWED_DSH_HELPERS, `@eedsh/config must not depend on ${dependency}`).toContain(
         dependency,
       )
+    }
+  })
+
+  it('keeps @eedsh/plugin-bundle self-contained and publishable', () => {
+    const bundle = manifest('plugin-bundle')
+    expect(bundle.name).toBe('@eedsh/plugin-bundle')
+    expect(bundle.private).toBeUndefined()
+    expect(bundle.version).toBe('0.1.0')
+    expect(bundle.publishConfig?.access).toBe('public')
+    expect(bundle.dsh).toBeUndefined()
+    expect(bundle.engines?.node).toBe('>=22.19')
+    expect(Object.keys(bundle.dependencies ?? {}).sort()).toEqual(['js-yaml'])
+    expect(bundle.files).toContain('lib')
+    expect(bundle.files).toContain('README.md')
+    expect(bundle.files).toContain('LICENSE')
+    for (const dependency of dependencyNames('plugin-bundle')) {
+      expect(dependency.startsWith('@deepseek-ai/'), dependency).toBe(false)
+      expect(dependency.startsWith('@eedsh/'), dependency).toBe(false)
+    }
+    for (const [label, predicate] of [
+      ['Effect', (specifier: string) => specifier === 'effect' || specifier.startsWith('effect/')],
+      ['DSH', (specifier: string) => specifier.startsWith('@deepseek-ai/')],
+      ['private eedsh', (specifier: string) => specifier.startsWith('@eedsh/')],
+    ] as const) {
+      expect(
+        offendingImports('plugin-bundle', predicate),
+        `@eedsh/plugin-bundle must not import ${label}`,
+      ).toEqual([])
+    }
+  })
+
+  it('keeps @eedsh/plugin-bundle exception-free outside its adapter', () => {
+    for (const file of sourceFiles(join(root, 'packages/plugin-bundle/src'))) {
+      const relativePath = relative(root, file).replaceAll('\\', '/')
+      const sites = exceptionSites(readFileSync(file, 'utf8'))
+      expect(sites, `${relativePath} must have no exception control flow`).toEqual(
+        relativePath === 'packages/plugin-bundle/src/attempt.ts' ? ['try'] : [],
+      )
+    }
+  })
+
+  it('keeps Node builtins in the @eedsh/plugin-bundle artifact module', () => {
+    const offenders = offendingImports('plugin-bundle', (specifier) =>
+      specifier.startsWith('node:'),
+    )
+    for (const offender of offenders) {
+      expect(offender.startsWith('packages/plugin-bundle/src/artifacts.ts: '), offender).toBe(true)
     }
   })
 
