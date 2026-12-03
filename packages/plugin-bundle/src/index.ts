@@ -16,5 +16,14 @@ export type {
   MalformedExpression,
 } from './failure'
 export { formatFailure, formatPath } from './failure'
+export type {
+  BundlePatch,
+  ExpressionNode,
+  JsonPrimitive,
+  JsonValue,
+  PatchEntry,
+  PatchTarget,
+} from './patch'
+export { BundlePatchBuilder, defineBundlePatch, group, js } from './patch'
 export type { Failure, Result, Success } from './result'
 export { fail, isFailure, isSuccess, succeed } from './result'
