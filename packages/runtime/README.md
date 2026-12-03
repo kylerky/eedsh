@@ -7,7 +7,7 @@ generation through DSH's HMR service. It has no Effect dependency and imports on
 Node builtins at runtime.
 
 ```
-cordis.patch.yml            inserts the '@eedsh/runtime' row
+cordis.patch.yml            generated from src/cordis.ts; inserts the '@eedsh/runtime' row
 lib/index.js                the bundled Cordis plugin (exports name + apply) and startup
 lib/installation-anchor.js  the shared anchor path, format, encoder, and atomic writer
 ```
@@ -21,7 +21,10 @@ path, the format constant, the record type, its encoder, and the atomic writer.
 Decoding and validation live in the CLI, which is the only reader of the record;
 the subpath contains no Effect and no DSH import.
 
-`dsh.bundle.patch` points at `./cordis.patch.yml`. The package declares
+`cordis.patch.yml` is generated from `src/cordis.ts` with `@eedsh/plugin-bundle`
+and committed. `pnpm --filter @eedsh/runtime bundle:write` regenerates it;
+`pnpm --filter @eedsh/runtime bundle:check` verifies it, and the runtime build and
+test fail on drift. `dsh.bundle.patch` points at `./cordis.patch.yml`. The package declares
 `engines.node` and no `engines.dsh`: DSH does not gate eedsh bundles by version,
 and eedsh's CLI and doctor enforce the supported range instead. The materializer places this bundle
 immediately before `@eedsh/generated` so it survives every regeneration; it is never
