@@ -26,3 +26,31 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      - name: Pack the plugin bundle for the clean-install check
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          mkdir -p "$RUNNER_TEMP/plugin-bundle"
+          pnpm --filter @eedsh/plugin-bundle pack --pack-destination "$RUNNER_TEMP/plugin-bundle"
+      - name: Upload the plugin bundle tarball
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-bundle-tarball
+          path: ${{ runner.temp }}/plugin-bundle/*.tgz
+          if-no-files-found: error
+
+  plugin-bundle:
+    name: plugin-bundle clean install (Node 22)
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-bundle-tarball
+          path: ${{ runner.temp }}/plugin-bundle
+      - name: Install the packed package in a temporary project
+        run: node test/plugin-bundle/clean-install.mjs "$RUNNER_TEMP/plugin-bundle"

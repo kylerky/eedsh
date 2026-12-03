@@ -6,7 +6,7 @@ export default defineConfig({
   tsconfig: '../../tsconfig.base.json',
   fixedExtension: false,
   target: false,
-  sourcemap: true,
-  dts: { sourcemap: true },
+  sourcemap: false,
+  dts: true,
   deps: { neverBundle: [/^@eedsh\//] },
 })
