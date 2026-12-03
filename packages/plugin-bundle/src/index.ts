@@ -6,6 +6,8 @@
  * @module @eedsh/plugin-bundle
  */
 
+export type { BundlePatchCheck } from './artifacts'
+export { checkBundlePatch, writeBundlePatch } from './artifacts'
 export type {
   ArtifactIoFailed,
   ArtifactMismatch,
@@ -27,3 +29,4 @@ export type {
 export { BundlePatchBuilder, defineBundlePatch, group, js } from './patch'
 export type { Failure, Result, Success } from './result'
 export { fail, isFailure, isSuccess, succeed } from './result'
+export { BUNDLE_PATCH_HEADER, emitBundlePatch, emitPatchesYaml, loadPatchesYaml } from './yaml'
