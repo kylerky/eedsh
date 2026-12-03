@@ -6,4 +6,15 @@
  * @module @eedsh/plugin-bundle
  */
 
-export {}
+export type {
+  ArtifactIoFailed,
+  ArtifactMismatch,
+  BundleFailure,
+  BundlePatchIssue,
+  InvalidBundlePatch,
+  InvalidYaml,
+  MalformedExpression,
+} from './failure'
+export { formatFailure, formatPath } from './failure'
+export type { Failure, Result, Success } from './result'
+export { fail, isFailure, isSuccess, succeed } from './result'
