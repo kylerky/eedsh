@@ -199,6 +199,37 @@ harness-home patch, and invocation overlays. The runtime watches the published
 generation and asks DSH to reconcile when HMR is active. Changes that DSH marks
 as restart-required take effect on the next launch.
 
+## Plugin bundle authoring
+
+A plugin can generate its own `cordis.patch.yml` from TypeScript with the
+`@eedsh/plugin-bundle` package instead of hand-writing the layer. The package
+is a development dependency only: the generated YAML is committed and included
+in the plugin tarball, so plain DSH can install the plugin without eedsh, and a
+profile can still override the plugin's rows by id.
+
+```ts
+import { defineBundlePatch, group, js } from '@eedsh/plugin-bundle'
+
+export default defineBundlePatch((patch) => {
+  patch
+    .insert({ id: 'my-plugin', name: 'my-plugin' })
+    .insert({
+      id: 'my-plugin-windows',
+      name: 'my-plugin/windows',
+      disabled: js("process.platform !== 'win32'"),
+    })
+    .insert(
+      group('my-plugin-tools', { name: 'cordis:group', isolate: { myPlugin: true } }, [
+        { id: 'my-plugin-tool', name: 'my-plugin/tool' },
+      ]),
+    )
+})
+```
+
+See [Authoring a plugin bundle patch from TypeScript](docs/plugin-bundle-authoring.md)
+for the build script, tagged-result handling, package metadata, compatibility
+rules, and the external `dsh-superagent` migration.
+
 ## Build from source
 
 Use Node.js 26 or later and pnpm 12.14.0.
@@ -213,5 +244,6 @@ node packages/cli/lib/bin.js --help
 builds. Run the slow Web HMR integration test with `pnpm test:slow`.
 
 The workspace contains `packages/config` for authoring, `packages/plan` for
-validation, `packages/cli` for the command line and publication, and
+validation, `packages/plugin-bundle` for the publishable build-time plugin
+bundle API, `packages/cli` for the command line and publication, and
 `packages/runtime` for DSH hot reload.
