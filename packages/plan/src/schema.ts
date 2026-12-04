@@ -3,6 +3,7 @@
  * plan shape, the validation rules, and the derived plan types.
  * @module @eedsh/plan/schema
  */
+import { patchIssues } from '@eedsh/patch-contract'
 import * as Schema from 'effect/Schema'
 import { PLAN_FORMAT, PLAN_VERSION } from './constants'
 import { planJsonIssues } from './json'
@@ -127,45 +128,16 @@ const PlanPatchBaseSchema = plain(
   'patch must be a JSON object',
 )
 
-type PatchInput = { readonly [key: string]: unknown }
-
-function patchIssues(patch: PatchInput): Schema.FilterIssue[] {
-  const issues: Schema.FilterIssue[] = []
-  if ('insert' in patch) {
-    const insert = patch.insert
-    if (!Array.isArray(insert)) {
-      issues.push({ path: ['insert'], issue: 'insert must be an array of entries' })
-    } else {
-      insert.forEach((entry, index) => {
-        const path: ReadonlyArray<PropertyKey> = ['insert', index]
-        if (!isPlainObject(entry)) {
-          issues.push({ path, issue: 'inserted entry must be a JSON object' })
-          return
-        }
-        if (!('name' in entry) && entry.group !== true) {
-          issues.push({ path, issue: 'inserted entry needs a name or group: true' })
-        }
-      })
-    }
-  } else if (typeof patch.id !== 'string' || patch.id.trim() === '') {
-    issues.push({ path: [], issue: 'patch needs a non-empty id or an insert list' })
-  }
-
-  if ('name' in patch && typeof patch.name !== 'string') {
-    issues.push({ path: ['name'], issue: 'name must be a string' })
-  }
-  for (const key of ['group', 'disabled'] as const) {
-    if (!(key in patch)) continue
-    const field = patch[key]
-    if (field !== null && typeof field !== 'boolean') {
-      issues.push({ path: [key], issue: `${key} must be a boolean or null` })
-    }
-  }
-  return issues
+/** Adapt the shared patch rules to native filter issues. */
+function patchFilterIssues(patch: unknown): Schema.FilterIssue[] {
+  return patchIssues(patch, [], { allowExpressionFlags: false }).map(({ path, message }) => ({
+    path,
+    issue: message,
+  }))
 }
 
 /** One Loader patch entry with the patch rules applied. */
-export const PlanPatchSchema = refine(PlanPatchBaseSchema, patchIssues)
+export const PlanPatchSchema = refine(PlanPatchBaseSchema, patchFilterIssues)
 
 /** One ordered generated layer; its identity is its position. */
 export const PlanLayerSchema = plain(

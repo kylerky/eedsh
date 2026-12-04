@@ -250,7 +250,13 @@ importers:
         specifier: 4.0.6
         version: 4.0.6
 
+  packages/patch-contract: {}
+
   packages/plan:
+    dependencies:
+      '@eedsh/patch-contract':
+        specifier: workspace:*
+        version: link:../patch-contract
     devDependencies:
       effect:
         specifier: 4.0.6
