@@ -8,5 +8,12 @@ export default defineConfig({
   target: false,
   sourcemap: false,
   dts: true,
-  deps: { neverBundle: [/^@eedsh\//] },
+  deps: {
+    alwaysBundle: ['@eedsh/patch-contract'],
+    // A regex would also become Rolldown's external filter, which runs before
+    // tsdown's alwaysBundle override. Excluding the contract here keeps it
+    // bundled while every other private eedsh package stays external.
+    neverBundle: (id: string) =>
+      id.startsWith('@eedsh/') && !id.startsWith('@eedsh/patch-contract'),
+  },
 })

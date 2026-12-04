@@ -268,6 +268,9 @@ importers:
         specifier: 4.3.2
         version: 4.3.2
     devDependencies:
+      '@eedsh/patch-contract':
+        specifier: workspace:*
+        version: link:../patch-contract
       '@types/js-yaml':
         specifier: 4.0.9
         version: 4.0.9

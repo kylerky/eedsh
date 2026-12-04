@@ -2,7 +2,7 @@
  * The reserved expression-node predicates shared by the plan and the plugin
  * bundle. An expression node is exactly `{ "$eedsh": { "expr": "<source>" } }`;
  * any other object carrying `$eedsh` is malformed.
- * @module @eedsh/patch-contract/expression
+ * @module patch-contract/expression
  */
 import { isPlainObject } from './plain-object'
 

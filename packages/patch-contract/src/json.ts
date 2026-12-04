@@ -2,7 +2,7 @@
  * JSON compatibility and expression-node checks for plan and plugin patch
  * data. The walk is cycle-safe, reports native issue paths, and runs on the
  * walked root.
- * @module @eedsh/patch-contract/json
+ * @module patch-contract/json
  */
 import { EXPRESSION_EXPECTATION, isExpressionNode } from './expression'
 import { isPlainObject } from './plain-object'

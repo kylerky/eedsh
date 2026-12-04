@@ -27,6 +27,7 @@
     "js-yaml": "4.3.2"
   },
   "devDependencies": {
+    "@eedsh/patch-contract": "workspace:*",
     "@types/js-yaml": "4.0.9"
   },
   "publishConfig": {

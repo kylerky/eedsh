@@ -1,7 +1,7 @@
 /**
  * The structural Loader patch rules shared by the plan schema and the plugin
  * bundle validator. Composition and target resolution remain DSH's job.
- * @module @eedsh/patch-contract/patch
+ * @module patch-contract/patch
  */
 import { isExpressionValue } from './expression'
 import type { ContractIssue } from './json'

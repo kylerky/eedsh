@@ -2,7 +2,7 @@
  * The prototype-strict object guard used at the plan, plugin-bundle, and
  * JSON boundaries. It rejects class instances and arrays before structural
  * validation, so a schema cannot silently accept a non-JSON object.
- * @module @eedsh/patch-contract/plain-object
+ * @module patch-contract/plain-object
  */
 
 /**

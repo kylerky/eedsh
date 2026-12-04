@@ -4,6 +4,7 @@
  * round-trips through DSH without a second dialect.
  * @module @eedsh/plugin-bundle/yaml
  */
+import { isExpressionNode, isPlainObject } from '@eedsh/patch-contract'
 import * as yaml from 'js-yaml'
 import { attempt } from './attempt'
 import type { InvalidBundlePatch, InvalidYaml, MalformedExpression } from './failure'
@@ -36,12 +37,6 @@ const JsExpression = new yaml.Type('tag:yaml.org,2002:js', {
 /** The entry-list YAML dialect: JSON values plus `!!js` expression scalars. */
 const entryListSchema: yaml.Schema = yaml.JSON_SCHEMA.extend(JsExpression)
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== 'object') return false
-  const prototype = Object.getPrototypeOf(value)
-  return prototype === Object.prototype || prototype === null
-}
-
 function causeMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
 }
@@ -68,17 +63,8 @@ function toExpressionData(
   }
   if (isPlainObject(value)) {
     if ('$eedsh' in value) {
-      const node = value.$eedsh
-      const valid =
-        Object.keys(value).length === 1 &&
-        node !== null &&
-        typeof node === 'object' &&
-        !Array.isArray(node) &&
-        isPlainObject(node) &&
-        Object.keys(node).length === 1 &&
-        typeof (node as { expr?: unknown }).expr === 'string'
-      if (!valid) return fail({ _tag: 'MalformedExpression', path })
-      return succeed({ __jsExpr: (node as { expr: string }).expr })
+      if (!isExpressionNode(value)) return fail({ _tag: 'MalformedExpression', path })
+      return succeed({ __jsExpr: (value.$eedsh as { expr: string }).expr })
     }
     const out: Record<string, unknown> = {}
     for (const [key, item] of Object.entries(value)) {
