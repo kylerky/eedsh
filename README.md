@@ -244,6 +244,7 @@ node packages/cli/lib/bin.js --help
 builds. Run the slow Web HMR integration test with `pnpm test:slow`.
 
 The workspace contains `packages/config` for authoring, `packages/plan` for
-validation, `packages/plugin-bundle` for the publishable build-time plugin
-bundle API, `packages/cli` for the command line and publication, and
-`packages/runtime` for DSH hot reload.
+validation, `packages/patch-contract` for the dependency-free validation
+rules shared by plan and the plugin bundle API, `packages/plugin-bundle` for
+the publishable build-time plugin bundle API, `packages/cli` for the command
+line and publication, and `packages/runtime` for DSH hot reload.

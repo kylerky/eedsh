@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const packages = ['plan', 'config', 'plugin-bundle', 'cli', 'runtime'] as const
+const packages = ['plan', 'config', 'patch-contract', 'plugin-bundle', 'cli', 'runtime'] as const
 
 type PackageName = (typeof packages)[number]
 
@@ -41,7 +41,7 @@ function sourceImports(name: PackageName): { file: string; specifier: string }[]
   const imports: { file: string; specifier: string }[] = []
   for (const file of sourceFiles(dir)) {
     const text = readFileSync(file, 'utf8')
-    const pattern = /(?:from\s*|import\s*\(\s*|require\s*\(\s*)['"]([^'"]+)['"]/g
+    const pattern = /(?:from\s*|import\s*\(\s*|require\s*\(\s*|^[ \t]*import\s+)['"]([^'"]+)['"]/gm
     for (const match of text.matchAll(pattern)) {
       const specifier = match[1]
       if (specifier) imports.push({ file, specifier })
@@ -119,6 +119,28 @@ function offendingImports(name: PackageName, predicate: (specifier: string) => b
   return sourceImports(name)
     .filter(({ specifier }) => predicate(specifier))
     .map(({ file, specifier }) => `${relative(root, file).replaceAll('\\', '/')}: ${specifier}`)
+}
+
+/** The one private package the published plugin bundle may use, bundled at build time. */
+const PRIVATE_CONTRACT = '@eedsh/patch-contract'
+
+/** Private eedsh dependencies a package declares in any dependency group. */
+function privateDependencies(name: PackageName): string[] {
+  return dependencyNames(name).filter((dependency) => dependency.startsWith('@eedsh/'))
+}
+
+/** Private plugin imports other than the bundled contract. */
+function forbiddenPluginPrivateImports(imports: readonly { specifier: string }[]): string[] {
+  return imports
+    .map(({ specifier }) => specifier)
+    .filter((specifier) => specifier.startsWith('@eedsh/') && specifier !== PRIVATE_CONTRACT)
+}
+
+/** Private plugin dependencies other than the bundled contract. */
+function forbiddenPluginPrivateDependencies(dependencies: readonly string[]): string[] {
+  return dependencies.filter(
+    (dependency) => dependency.startsWith('@eedsh/') && dependency !== PRIVATE_CONTRACT,
+  )
 }
 
 function declaresEffect(name: PackageName): boolean {
@@ -307,17 +329,86 @@ describe('package boundaries', () => {
     expect(bundle.files).toContain('LICENSE')
     for (const dependency of dependencyNames('plugin-bundle')) {
       expect(dependency.startsWith('@deepseek-ai/'), dependency).toBe(false)
-      expect(dependency.startsWith('@eedsh/'), dependency).toBe(false)
+      if (dependency.startsWith('@eedsh/')) {
+        expect(dependency, '@eedsh/plugin-bundle may only depend on the private contract').toBe(
+          PRIVATE_CONTRACT,
+        )
+        expect(bundle.devDependencies?.[PRIVATE_CONTRACT], 'the contract is a dev dependency').toBe(
+          'workspace:*',
+        )
+      }
     }
+    expect(
+      sourceImports('plugin-bundle').map(({ specifier }) => specifier),
+      '@eedsh/plugin-bundle must import the bundled contract',
+    ).toContain(PRIVATE_CONTRACT)
     for (const [label, predicate] of [
       ['Effect', (specifier: string) => specifier === 'effect' || specifier.startsWith('effect/')],
       ['DSH', (specifier: string) => specifier.startsWith('@deepseek-ai/')],
-      ['private eedsh', (specifier: string) => specifier.startsWith('@eedsh/')],
+      [
+        'private eedsh',
+        (specifier: string) => specifier.startsWith('@eedsh/') && specifier !== PRIVATE_CONTRACT,
+      ],
     ] as const) {
       expect(
         offendingImports('plugin-bundle', predicate),
         `@eedsh/plugin-bundle must not import ${label}`,
       ).toEqual([])
+    }
+  })
+
+  it('keeps @eedsh/patch-contract private and dependency-free', () => {
+    const contract = manifest('patch-contract')
+    expect(contract.name).toBe(PRIVATE_CONTRACT)
+    expect(contract.private).toBe(true)
+    expect(dependencyNames('patch-contract')).toEqual([])
+    expect(contract.dependencies).toBeUndefined()
+    expect(contract.peerDependencies).toBeUndefined()
+    expect(contract.optionalDependencies).toBeUndefined()
+  })
+
+  it('keeps @eedsh/patch-contract pure', () => {
+    const foreignImports = sourceImports('patch-contract').filter(
+      ({ specifier }) => !specifier.startsWith('./'),
+    )
+    expect(foreignImports, '@eedsh/patch-contract must import only its own modules').toEqual([])
+    for (const file of sourceFiles(join(root, 'packages', 'patch-contract', 'src'))) {
+      const relativePath = relative(root, file).replaceAll('\\', '/')
+      const text = readFileSync(file, 'utf8')
+      expect(exceptionSites(text), `${relativePath} must have no exception control flow`).toEqual(
+        [],
+      )
+      expect(text, `${relativePath} must stay free of process and console state`).not.toMatch(
+        /\b(process|console)\./,
+      )
+    }
+  })
+
+  it('requires plan and plugin-bundle to declare and import the contract', () => {
+    expect(manifest('plan').dependencies?.[PRIVATE_CONTRACT]).toBe('workspace:*')
+    expect(manifest('plugin-bundle').devDependencies?.[PRIVATE_CONTRACT]).toBe('workspace:*')
+    for (const name of ['plan', 'plugin-bundle'] as const) {
+      expect(
+        sourceImports(name).map(({ specifier }) => specifier),
+        `@eedsh/${name} must import the shared contract`,
+      ).toContain(PRIVATE_CONTRACT)
+    }
+  })
+
+  it('allows only the contract as a plugin-bundle private import and dependency', () => {
+    expect(forbiddenPluginPrivateImports(sourceImports('plugin-bundle'))).toEqual([])
+    expect(forbiddenPluginPrivateDependencies(privateDependencies('plugin-bundle'))).toEqual([])
+  })
+
+  it('rejects a probe private import or dependency', () => {
+    expect(forbiddenPluginPrivateImports([{ specifier: '@eedsh/plan' }])).toEqual(['@eedsh/plan'])
+    expect(forbiddenPluginPrivateDependencies(['@eedsh/plan'])).toEqual(['@eedsh/plan'])
+  })
+
+  it('keeps the built plugin entry and declarations free of the contract', () => {
+    for (const artifact of ['index.js', 'index.d.ts']) {
+      const text = readFileSync(join(root, 'packages', 'plugin-bundle', 'lib', artifact), 'utf8')
+      expect(text, `${artifact} must inline the contract`).not.toContain(PRIVATE_CONTRACT)
     }
   })
 
