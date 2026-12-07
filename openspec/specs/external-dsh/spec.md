@@ -60,11 +60,11 @@ Discovery SHALL use, in order: an explicit `--dsh <path>`, `EEDSH_DSH_ANCHOR`, a
 
 ### Requirement: The supported DSH version range is enforced for the discovered installation
 
-eedsh SHALL declare one supported DSH range, `^0.2.1-rc.2`, as CLI policy. A discovered DSH version SHALL satisfy it. A version outside the range SHALL fail before publication or boot with a tagged failure reporting the discovered version and the supported range. No config value or published artifact SHALL change the supported range.
+eedsh SHALL declare one supported DSH range, `^0.2.3-alpha.4`, as CLI policy. A discovered DSH version SHALL satisfy it. A version outside the range SHALL fail before publication or boot with a tagged failure reporting the discovered version and the supported range. No config value or published artifact SHALL change the supported range.
 
 #### Scenario: The current release line is accepted
 
-- **WHEN** the discovered DSH is `0.2.1-rc.2`, `0.2.1-rc.5`, or `0.2.2-alpha.2`
+- **WHEN** the discovered DSH is `0.2.3-alpha.4`, `0.2.3-alpha.5`, or `0.2.3-rc.1`
 - **THEN** it satisfies the supported range
 
 #### Scenario: A future version outside the range is rejected

@@ -50,12 +50,12 @@ describe('publication provenance drift', () => {
     const h = harness()
     const first = await h.run()
     const preflights = h.preflight.calls.length
-    h.dsh.setVersion('0.2.1-rc.5')
+    h.dsh.setVersion('0.2.3-alpha.5')
 
     const second = await h.run()
     expect(second.changed).toBe(true)
     expect(second.generationId).toBe(first.generationId)
-    expect(recordOf(h).eedsh.dshVersion).toBe('0.2.1-rc.5')
+    expect(recordOf(h).eedsh.dshVersion).toBe('0.2.3-alpha.5')
     expect(h.preflight.calls.length).toBe(preflights + 1)
   })
 

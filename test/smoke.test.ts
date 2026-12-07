@@ -64,7 +64,7 @@ describe('workspace', () => {
       version: string
     }
     expect(packageJson.name).toBe('@deepseek-ai/dsh')
-    expect(SUPPORTED_DSH_RANGE).toBe('^0.2.1-rc.2')
+    expect(SUPPORTED_DSH_RANGE).toBe('^0.2.3-alpha.4')
     expect(supportsDshVersion(packageJson.version)).toBe(true)
     expect(supportsDshVersion('0.3.0')).toBe(false)
   })

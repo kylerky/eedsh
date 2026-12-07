@@ -94,7 +94,7 @@ async function readRecord(home: string): Promise<InstallationAnchor> {
 describe('runtime installation anchor recorder', () => {
   it('writes the anchor on a profile boot with HMR and keeps the watcher', async () => {
     const home = await tempDir('runtime-anchor-hmr-')
-    const installAnchor = await writeInstallation(home, '0.2.1-rc.2')
+    const installAnchor = await writeInstallation(home, '0.2.3-alpha.4')
     const profileDir = join(home, 'profiles', 'default')
     await mkdir(join(profileDir, '.eedsh', 'generated'), { recursive: true })
     await writeFile(
@@ -115,7 +115,7 @@ describe('runtime installation anchor recorder', () => {
     expect(record).toMatchObject({
       format: 1,
       installAnchor,
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
       recordedBy: 'runtime',
     })
     expect(record.recordedAt).toBeDefined()
@@ -126,7 +126,7 @@ describe('runtime installation anchor recorder', () => {
 
   it('still records the anchor when HMR is absent', async () => {
     const home = await tempDir('runtime-anchor-nohmr-')
-    const installAnchor = await writeInstallation(home, '0.2.1-rc.5')
+    const installAnchor = await writeInstallation(home, '0.2.3-alpha.5')
     const fake = fakeContext({
       profileContext: { dir: join(home, 'profiles', 'default'), home, installAnchor },
     })
@@ -136,7 +136,7 @@ describe('runtime installation anchor recorder', () => {
     await fake.settled()
 
     const record = await readRecord(home)
-    expect(record.version).toBe('0.2.1-rc.5')
+    expect(record.version).toBe('0.2.3-alpha.5')
     expect(fake.effects()).toBe(0)
   })
 
@@ -168,7 +168,7 @@ describe('runtime installation anchor recorder', () => {
 
   it('warns without failing the profile when the anchor write fails', async () => {
     const home = await tempDir('runtime-anchor-writefail-')
-    const installAnchor = await writeInstallation(home, '0.2.1-rc.2')
+    const installAnchor = await writeInstallation(home, '0.2.3-alpha.4')
     const notADirectory = join(home, 'occupied')
     await writeFile(notADirectory, 'file', 'utf8')
     const { logger, lines } = fakeLogger()
@@ -188,7 +188,7 @@ describe('runtime installation anchor recorder', () => {
 
   it('replaces a previous anchor after an upgrade', async () => {
     const home = await tempDir('runtime-anchor-upgrade-')
-    const first = await writeInstallation(home, '0.2.1-rc.2')
+    const first = await writeInstallation(home, '0.2.3-alpha.4')
     const { logger } = fakeLogger()
     const firstFake = fakeContext({
       profileContext: { dir: join(home, 'profiles', 'default'), home, installAnchor: first },
@@ -196,7 +196,7 @@ describe('runtime installation anchor recorder', () => {
     await activateRuntime(firstFake.ctx, { logger })
     await firstFake.settled()
 
-    const second = await writeInstallation(home, '0.2.1-rc.5')
+    const second = await writeInstallation(home, '0.2.3-alpha.5')
     const secondFake = fakeContext({
       profileContext: { dir: join(home, 'profiles', 'default'), home, installAnchor: second },
     })
@@ -205,6 +205,6 @@ describe('runtime installation anchor recorder', () => {
 
     const record = await readRecord(home)
     expect(record.installAnchor).toBe(second)
-    expect(record.version).toBe('0.2.1-rc.5')
+    expect(record.version).toBe('0.2.3-alpha.5')
   })
 })

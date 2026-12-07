@@ -285,8 +285,8 @@ describe('HMR capability guard', () => {
 describe('runtime version drift', () => {
   it('warns when the generation record was published with another DSH', async () => {
     const dir = await tempProfile()
-    await writeRecord(dir, 'gen-a', '0.2.1-rc.2')
-    const installAnchor = await writeInstallation(dir, '0.2.1-rc.5')
+    await writeRecord(dir, 'gen-a', '0.2.3-alpha.4')
+    const installAnchor = await writeInstallation(dir, '0.2.3-alpha.5')
     const { logger, lines } = fakeLogger()
     const fake = fakeHmr()
     await registerGeneratedLayerWatcher({
@@ -296,14 +296,14 @@ describe('runtime version drift', () => {
     })
     const warning = lines.find((line) => line.level === 'warn' && /eedsh sync/.test(line.message))
     expect(warning).toBeDefined()
-    expect(warning?.message).toContain('0.2.1-rc.2')
-    expect(warning?.message).toContain('0.2.1-rc.5')
+    expect(warning?.message).toContain('0.2.3-alpha.4')
+    expect(warning?.message).toContain('0.2.3-alpha.5')
   })
 
   it('does not warn when the record and the running installation agree', async () => {
     const dir = await tempProfile()
-    await writeRecord(dir, 'gen-a', '0.2.1-rc.5')
-    const installAnchor = await writeInstallation(dir, '0.2.1-rc.5')
+    await writeRecord(dir, 'gen-a', '0.2.3-alpha.5')
+    const installAnchor = await writeInstallation(dir, '0.2.3-alpha.5')
     const { logger, lines } = fakeLogger()
     const fake = fakeHmr()
     await registerGeneratedLayerWatcher({
@@ -316,7 +316,7 @@ describe('runtime version drift', () => {
 
   it('does not claim compatibility or fail when the installation version is unavailable', async () => {
     const dir = await tempProfile()
-    await writeRecord(dir, 'gen-a', '0.2.1-rc.2')
+    await writeRecord(dir, 'gen-a', '0.2.3-alpha.4')
     const { logger, lines } = fakeLogger()
     const fake = fakeHmr()
     const dispose = await registerGeneratedLayerWatcher({

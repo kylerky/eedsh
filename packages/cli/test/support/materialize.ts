@@ -97,7 +97,7 @@ export function harness(options: HarnessOptions = {}) {
     ...(options.preflightFail === undefined ? {} : { fail: options.preflightFail }),
   })
   const lock = fakeSyncLock()
-  let dshVersion = '0.2.1-rc.2'
+  let dshVersion = '0.2.3-alpha.4'
   const dsh: DshInstallationInfo = {
     get version() {
       return dshVersion

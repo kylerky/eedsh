@@ -175,7 +175,7 @@ export default () => defineConfig()
         '@eedsh/generated': 'link:./.eedsh/generated',
       },
       eedshVersion: '0.0.0',
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
     })
     if (Result.isFailure(built)) throw new Error(built.failure.message)
     const generated = built.success

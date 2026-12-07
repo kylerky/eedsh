@@ -20,12 +20,11 @@ const runtimeWatcher = join(root, 'packages/runtime/src/watcher.ts')
 const pinsRoot = fileURLToPath(new URL('./pins/', import.meta.url))
 
 /**
- * The DSH versions every release must keep working. Prerelease pins move
- * forward when an upstream release's dependency ranges start resolving builds
- * it was not built against: 0.2.2-alpha.2 resolved cordis 4.0.6-alpha.2, whose
- * changed `internal/update` waterfall breaks that release's HMR reconcile.
+ * The DSH versions every release must keep working. The pin moves forward with
+ * the supported range; 0.2.3-alpha.4 ships cordis 4.2.0-alpha.3, whose update
+ * API the runtime watcher reconciles against.
  */
-export const PINNED_VERSIONS = ['0.2.1-rc.2', '0.2.1-rc.5', '0.2.2-alpha.3']
+export const PINNED_VERSIONS = ['0.2.3-alpha.4']
 
 /**
  * Resolve the matrix cache. An explicit EEDSH_MATRIX_CACHE wins; the default is

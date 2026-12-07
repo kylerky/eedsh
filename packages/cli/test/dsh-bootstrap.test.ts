@@ -95,18 +95,18 @@ function bootstrap(launcher: string, runner: CommandRunnerShape) {
 describe('pnpm and npm bootstrap', () => {
   it('selects a pnpm global package that matches the launcher version', async () => {
     const home = await tempDir('bootstrap-pnpm-')
-    const installation = await writeInstallation(home, 'dsh', '0.2.1-rc.2')
+    const installation = await writeInstallation(home, 'dsh', '0.2.3-alpha.4')
     const launcher = join(home, 'pnpm', 'bin', 'dsh')
     const { runner, calls } = fakeRunner({
-      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.1-rc.2') }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2\n' }),
+      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.3-alpha.4') }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4\n' }),
     })
     const result = await runBootstrap({ env: {}, cwd: root, launcher, runner })
     if (Result.isFailure(result)) throw result.failure
     expect(result.success.manager).toBe('pnpm')
     expect(result.success.launcher).toBe(launcher)
     expect(result.success.installation.installAnchor).toBe(installation.anchor)
-    expect(result.success.installation.version).toBe('0.2.1-rc.2')
+    expect(result.success.installation.version).toBe('0.2.3-alpha.4')
     expect(calls).toContainEqual({
       command: 'pnpm',
       args: ['list', '-g', '--depth=0', '--json'],
@@ -130,12 +130,12 @@ describe('pnpm and npm bootstrap', () => {
     const installation = await writeInstallation(
       join(globalRoot, '@deepseek-ai'),
       'dsh',
-      '0.2.1-rc.5',
+      '0.2.3-alpha.5',
     )
     const launcher = join(home, 'npm', 'bin', 'dsh')
     const { runner } = fakeRunner({
       npmRoot: () => ({ status: 0, stdout: `${globalRoot}\n` }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.5\n' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.5\n' }),
     })
     const result = await runBootstrap({ env: {}, cwd: root, launcher, runner })
     if (Result.isFailure(result)) throw result.failure
@@ -145,10 +145,10 @@ describe('pnpm and npm bootstrap', () => {
 
   it('rejects a candidate whose version differs from dsh --version', async () => {
     const home = await tempDir('bootstrap-mismatch-')
-    const installation = await writeInstallation(home, 'dsh', '0.2.1-rc.2')
+    const installation = await writeInstallation(home, 'dsh', '0.2.3-alpha.4')
     const { runner } = fakeRunner({
-      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.1-rc.2') }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.5\n' }),
+      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.3-alpha.4') }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.5\n' }),
     })
     const failure = failureOf(
       await runBootstrap({
@@ -159,19 +159,23 @@ describe('pnpm and npm bootstrap', () => {
       }),
     )
     expect(failure.code).toBe('dsh.launcher_unresolved')
-    expect(failure.message).toContain('0.2.1-rc.5')
+    expect(failure.message).toContain('0.2.3-alpha.5')
   })
 
   it('prefers the manager indicated by the launcher path for matching candidates', async () => {
     const home = await tempDir('bootstrap-multiple-')
-    const pnpmInstall = await writeInstallation(home, 'pnpm-install', '0.2.1-rc.2')
+    const pnpmInstall = await writeInstallation(home, 'pnpm-install', '0.2.3-alpha.4')
     const npmRoot = join(home, 'npm-global')
-    const npmInstall = await writeInstallation(join(npmRoot, '@deepseek-ai'), 'dsh', '0.2.1-rc.2')
+    const npmInstall = await writeInstallation(
+      join(npmRoot, '@deepseek-ai'),
+      'dsh',
+      '0.2.3-alpha.4',
+    )
     const launcher = join(home, 'pnpm', 'bin', 'dsh')
     const { runner } = fakeRunner({
-      pnpm: () => ({ status: 0, stdout: pnpmJson(pnpmInstall.dir, '0.2.1-rc.2') }),
+      pnpm: () => ({ status: 0, stdout: pnpmJson(pnpmInstall.dir, '0.2.3-alpha.4') }),
       npmRoot: () => ({ status: 0, stdout: npmRoot }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2\n' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4\n' }),
     })
     const result = await runBootstrap({ env: {}, cwd: root, launcher, runner })
     if (Result.isFailure(result)) throw result.failure
@@ -182,14 +186,18 @@ describe('pnpm and npm bootstrap', () => {
 
   it('fails with the candidates when the launcher cannot choose one', async () => {
     const home = await tempDir('bootstrap-ambiguous-')
-    const pnpmInstall = await writeInstallation(home, 'pnpm-install', '0.2.1-rc.2')
+    const pnpmInstall = await writeInstallation(home, 'pnpm-install', '0.2.3-alpha.4')
     const npmRoot = join(home, 'npm-global')
-    const npmInstall = await writeInstallation(join(npmRoot, '@deepseek-ai'), 'dsh', '0.2.1-rc.2')
+    const npmInstall = await writeInstallation(
+      join(npmRoot, '@deepseek-ai'),
+      'dsh',
+      '0.2.3-alpha.4',
+    )
     const launcher = join(home, 'neutral', 'bin', 'dsh')
     const { runner } = fakeRunner({
-      pnpm: () => ({ status: 0, stdout: pnpmJson(pnpmInstall.dir, '0.2.1-rc.2') }),
+      pnpm: () => ({ status: 0, stdout: pnpmJson(pnpmInstall.dir, '0.2.3-alpha.4') }),
       npmRoot: () => ({ status: 0, stdout: npmRoot }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2\n' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4\n' }),
     })
     const failure = failureOf(await runBootstrap({ env: {}, cwd: root, launcher, runner }))
     expect(failure.code).toBe('dsh.launcher_unresolved')
@@ -201,7 +209,7 @@ describe('pnpm and npm bootstrap', () => {
   it('fails when no pnpm or npm candidate matches', async () => {
     const home = await tempDir('bootstrap-none-')
     const launcher = join(home, 'bin', 'dsh')
-    const { runner } = fakeRunner({ version: () => ({ status: 0, stdout: '0.2.1-rc.2' }) })
+    const { runner } = fakeRunner({ version: () => ({ status: 0, stdout: '0.2.3-alpha.4' }) })
     const failure = failureOf(await runBootstrap({ env: {}, cwd: root, launcher, runner }))
     expect(failure.code).toBe('dsh.launcher_unresolved')
     expect(failure.message).toContain('pnpm and npm only')
@@ -212,7 +220,7 @@ describe('pnpm and npm bootstrap', () => {
     const home = await tempDir('bootstrap-json-')
     const { runner } = fakeRunner({
       pnpm: () => ({ status: 0, stdout: '{ not json' }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4' }),
     })
     const failure = failureOf(
       await runBootstrap({
@@ -230,7 +238,7 @@ describe('pnpm and npm bootstrap', () => {
     const { runner, calls } = fakeRunner({
       pnpm: () => ({ status: null, stdout: '' }),
       npmRoot: () => ({ status: null, stdout: '' }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4' }),
     })
     const failure = failureOf(
       await runBootstrap({
@@ -247,7 +255,7 @@ describe('pnpm and npm bootstrap', () => {
   it('does not guess an unsupported launcher manager', async () => {
     const home = await tempDir('bootstrap-unsupported-')
     const { runner, calls } = fakeRunner({
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4' }),
     })
     const failure = failureOf(
       await runBootstrap({
@@ -269,10 +277,10 @@ describe('pnpm and npm bootstrap', () => {
 describe('pnpm metadata tolerance', () => {
   async function withPnpm(metadata: (anchor: string) => string) {
     const home = await tempDir('bootstrap-shape-')
-    const installation = await writeInstallation(home, 'dsh', '0.2.1-rc.2')
+    const installation = await writeInstallation(home, 'dsh', '0.2.3-alpha.4')
     const { runner } = fakeRunner({
       pnpm: () => ({ status: 0, stdout: metadata(installation.dir) }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4' }),
     })
     const launcher = join(home, 'pnpm', 'bin', 'dsh')
     return {
@@ -320,7 +328,7 @@ describe('pnpm metadata tolerance', () => {
 
   it('ignores entries without a usable path', async () => {
     for (const dependency of [
-      { version: '0.2.1-rc.2' },
+      { version: '0.2.3-alpha.4' },
       { path: '' },
       { path: 5 },
       { path: null },
@@ -358,11 +366,11 @@ describe('pnpm metadata tolerance', () => {
 describe('bootstrap boundaries', () => {
   it('never writes the anchor cache', async () => {
     const home = await tempDir('bootstrap-nowrite-')
-    const installation = await writeInstallation(home, 'dsh', '0.2.1-rc.2')
+    const installation = await writeInstallation(home, 'dsh', '0.2.3-alpha.4')
     const launcher = join(home, 'pnpm', 'bin', 'dsh')
     const { runner } = fakeRunner({
-      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.1-rc.2') }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2' }),
+      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.3-alpha.4') }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4' }),
     })
     const result = await runBootstrap({
       env: { DSH_HOME: home },
@@ -376,10 +384,10 @@ describe('bootstrap boundaries', () => {
 
   it('uses fixed-argument commands and reads no shim metadata', async () => {
     const home = await tempDir('bootstrap-args-')
-    const installation = await writeInstallation(home, 'dsh', '0.2.1-rc.2')
+    const installation = await writeInstallation(home, 'dsh', '0.2.3-alpha.4')
     const { runner, calls } = fakeRunner({
-      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.1-rc.2') }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2' }),
+      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.3-alpha.4') }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4' }),
     })
     const result = await bootstrap(join(home, 'bin', 'dsh'), runner)
     expect(Result.isSuccess(result)).toBe(true)
@@ -392,14 +400,14 @@ describe('bootstrap boundaries', () => {
 describe('windows launchers', () => {
   it('bootstraps a .cmd launcher below a path with spaces', async () => {
     const home = await tempDir('bootstrap-win-')
-    const installation = await writeInstallation(home, 'dsh with space', '0.2.1-rc.2')
+    const installation = await writeInstallation(home, 'dsh with space', '0.2.3-alpha.4')
     const launcherDir = join(home, 'Program Files', 'pnpm')
     await mkdir(launcherDir, { recursive: true })
     const launcher = join(launcherDir, 'dsh.CMD')
     await writeFile(launcher, '@echo off\r\n')
     const { runner, calls } = fakeRunner({
-      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.1-rc.2') }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.2\r\n' }),
+      pnpm: () => ({ status: 0, stdout: pnpmJson(installation.dir, '0.2.3-alpha.4') }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.4\r\n' }),
     })
     const result = await runBootstrap({ env: {}, cwd: root, launcher, runner })
     if (Result.isFailure(result)) throw result.failure
@@ -414,7 +422,7 @@ describe('windows launchers', () => {
     const installation = await writeInstallation(
       join(globalRoot, '@deepseek-ai'),
       'dsh',
-      '0.2.1-rc.5',
+      '0.2.3-alpha.5',
     )
     const launcherDir = join(home, 'Program Files', 'npm')
     await mkdir(launcherDir, { recursive: true })
@@ -422,7 +430,7 @@ describe('windows launchers', () => {
     await writeFile(launcher, '@echo off\r\n')
     const { runner } = fakeRunner({
       npmRoot: () => ({ status: 0, stdout: `${globalRoot}\r\n` }),
-      version: () => ({ status: 0, stdout: '0.2.1-rc.5\r\n' }),
+      version: () => ({ status: 0, stdout: '0.2.3-alpha.5\r\n' }),
     })
     const result = await runBootstrap({ env: {}, cwd: root, launcher, runner })
     if (Result.isFailure(result)) throw result.failure

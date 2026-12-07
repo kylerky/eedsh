@@ -140,7 +140,7 @@ describe('command DSH requirements', () => {
     const errors = h.text().err
     expect(errors).toContain('dsh.unsupported_version')
     expect(errors).toContain('0.3.0')
-    expect(errors).toContain('^0.2.1-rc.2')
+    expect(errors).toContain('^0.2.3-alpha.4')
     expect(h.fs.writeCount()).toBe(0)
   })
 
@@ -333,7 +333,7 @@ describe('command DSH failure reporting', () => {
     const errors = h.text().err
     expect(countOf(errors, 'eedsh: dsh.unsupported_version:')).toBe(1)
     expect(errors).toContain('0.3.0')
-    expect(errors).toContain('^0.2.1-rc.2')
+    expect(errors).toContain('^0.2.3-alpha.4')
     expect(errors).not.toContain('config.import_failed')
   })
 
@@ -346,7 +346,7 @@ describe('command DSH failure reporting', () => {
             Result.fail(
               new DshFailure({
                 code: 'dsh.capability_missing',
-                message: 'DSH 0.2.1-rc.2 does not provide the "composeEntries" capability',
+                message: 'DSH 0.2.3-alpha.4 does not provide the "composeEntries" capability',
                 capability: 'composeEntries',
               }),
             ),
@@ -416,13 +416,13 @@ interface FakeBootstrapOptions {
 
 async function fakeBootstrap(options: FakeBootstrapOptions = {}): Promise<BootstrapFixture> {
   const home = await tempDir('eedsh-bootstrap-home-')
-  const installation = await writeFakeInstallation(options.manifestVersion ?? '0.2.1-rc.2')
+  const installation = await writeFakeInstallation(options.manifestVersion ?? '0.2.3-alpha.4')
   const bin = join(home, 'bin')
   await mkdir(bin, { recursive: true })
   const launcher = join(bin, 'dsh')
   await writeFile(launcher, '#!/bin/sh\nexec dsh "$@"\n')
   const calls: { command: string; args: readonly string[]; timeoutMs?: number }[] = []
-  const version = options.probeVersion ?? '0.2.1-rc.2'
+  const version = options.probeVersion ?? '0.2.3-alpha.4'
   const runner: CommandRunnerShape = (command, args, runOptions) =>
     Effect.sync(() => {
       calls.push({
@@ -488,7 +488,7 @@ describe('sync installation bootstrap', () => {
     const anchor = JSON.parse(await readFile(anchorPathOf(f.home), 'utf8')) as InstallationAnchor
     expect(anchor.format).toBe(1)
     expect(anchor.installAnchor).toBe(join(f.installation, 'package.json'))
-    expect(anchor.version).toBe('0.2.1-rc.2')
+    expect(anchor.version).toBe('0.2.3-alpha.4')
     expect(anchor.launcher).toBe(f.launcher)
     expect(anchor.manager).toBe('pnpm')
     expect(anchor.recordedBy).toBe('sync')
@@ -519,13 +519,13 @@ describe('sync installation bootstrap', () => {
     const record = JSON.parse(await readFile(anchorPathOf(f.home), 'utf8')) as InstallationAnchor
     await writeFile(
       anchorPathOf(f.home),
-      JSON.stringify({ ...record, version: '0.2.1-rc.5' }, null, 2),
+      JSON.stringify({ ...record, version: '0.2.3-alpha.5' }, null, 2),
       'utf8',
     )
     expect(await f.h.run(['sync', '--config', fixture('basic')])).toBe(0)
     expect(bootstrapRounds(f.calls)).toBe(2)
     const refreshed = JSON.parse(await readFile(anchorPathOf(f.home), 'utf8')) as InstallationAnchor
-    expect(refreshed.version).toBe('0.2.1-rc.2')
+    expect(refreshed.version).toBe('0.2.3-alpha.4')
   })
 
   it("bootstraps during run's sync step", async () => {

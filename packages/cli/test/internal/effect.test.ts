@@ -60,7 +60,11 @@ function harness(options: HarnessOptions = {}) {
     plan: options.plan ?? fixturePlan(),
     profileDir,
     eedshVersion: '0.0.0',
-    dsh: { version: '0.2.1-rc.2', installAnchor: '/dsh/package.json', binPath: '/dsh/lib/bin.js' },
+    dsh: {
+      version: '0.2.3-alpha.4',
+      installAnchor: '/dsh/package.json',
+      binPath: '/dsh/lib/bin.js',
+    },
     runtimeSpec,
     generatedSpec,
     strict: false,

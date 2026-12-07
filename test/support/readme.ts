@@ -102,7 +102,7 @@ export async function readmeExample(heading: string): Promise<ReadmeExample> {
       throw new Error(`README "${heading}" example must default-export a config factory`)
     }
     const builder = (loaded.default as (input: unknown) => unknown)({
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       configDir: dir,
     })
     if (!isReadmeBuilder(builder)) {

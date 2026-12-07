@@ -467,7 +467,7 @@ definePreset('ptc-fresh').children((children) => {
   children.child('missing')
 })
 
-export default { dsh: '0.2.1-rc.2', profiles: { work: { bundles: [] } } }
+export default { dsh: '0.2.3-alpha.4', profiles: { work: { bundles: [] } } }
 `,
     )
     const h = harness()

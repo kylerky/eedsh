@@ -46,7 +46,11 @@ describe('command invocation', () => {
 
 describe('bounded command runner', () => {
   it('runs the invocation through the spawner and captures output', async () => {
-    const fake = fakeChildProcessSpawner({ stdout: '0.2.1-rc.2\n', stderr: 'warn\n', exitCode: 3 })
+    const fake = fakeChildProcessSpawner({
+      stdout: '0.2.3-alpha.4\n',
+      stderr: 'warn\n',
+      exitCode: 3,
+    })
     const result = await Effect.runPromise(
       Effect.provideService(
         boundedCommandRunner('/usr/local/bin/dsh', ['--version'], {
@@ -57,7 +61,7 @@ describe('bounded command runner', () => {
         fake.spawner,
       ),
     )
-    expect(result).toEqual({ status: 3, stdout: '0.2.1-rc.2\n', stderr: 'warn\n' })
+    expect(result).toEqual({ status: 3, stdout: '0.2.3-alpha.4\n', stderr: 'warn\n' })
     expect(fake.calls).toEqual([
       {
         command: '/usr/local/bin/dsh',
@@ -93,7 +97,7 @@ describe('bounded command runner', () => {
   it('binds the live runner layer to the child-process spawner', async () => {
     const fake = fakeChildProcessSpawner({
       resultFor: (command) =>
-        command === '/usr/local/bin/dsh' ? { stdout: '0.2.1-rc.2\n' } : undefined,
+        command === '/usr/local/bin/dsh' ? { stdout: '0.2.3-alpha.4\n' } : undefined,
     })
     const runnerLayer = commandRunnerLayer.pipe(
       Layer.provide(Layer.succeed(ChildProcessSpawner.ChildProcessSpawner, fake.spawner)),
@@ -102,7 +106,7 @@ describe('bounded command runner', () => {
       const runner = yield* CommandRunner
       return yield* probeLauncherVersion(runner, '/usr/local/bin/dsh')
     })
-    expect(await Effect.runPromise(program.pipe(Effect.provide(runnerLayer)))).toBe('0.2.1-rc.2')
+    expect(await Effect.runPromise(program.pipe(Effect.provide(runnerLayer)))).toBe('0.2.3-alpha.4')
   })
 
   it('returns a null status when the command exceeds its bound', async () => {
@@ -122,8 +126,8 @@ describe('bounded command runner', () => {
 
 describe('launcher version probe', () => {
   it('extracts a version from decorated launcher output', () => {
-    expect(parseVersionOutput('0.2.1-rc.2\n')).toBe('0.2.1-rc.2')
-    expect(parseVersionOutput('dsh 0.2.1-rc.5')).toBe('0.2.1-rc.5')
+    expect(parseVersionOutput('0.2.3-alpha.4\n')).toBe('0.2.3-alpha.4')
+    expect(parseVersionOutput('dsh 0.2.3-alpha.5')).toBe('0.2.3-alpha.5')
     expect(parseVersionOutput('not a version')).toBeUndefined()
   })
 
@@ -141,20 +145,20 @@ describe('launcher version probe', () => {
         ...(options?.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
         ...(options?.env === undefined ? {} : { env: options.env }),
       })
-      return Effect.succeed({ status: 0, stdout: '0.2.1-rc.2\n', stderr: '' })
+      return Effect.succeed({ status: 0, stdout: '0.2.3-alpha.4\n', stderr: '' })
     }
     expect(await Effect.runPromise(probeLauncherVersion(runner, '/bin/dsh', 750))).toBe(
-      '0.2.1-rc.2',
+      '0.2.3-alpha.4',
     )
     expect(calls).toEqual([{ command: '/bin/dsh', args: ['--version'], timeoutMs: 750 }])
 
-    expect(await Effect.runPromise(probeLauncherVersion(runner, '/bin/dsh'))).toBe('0.2.1-rc.2')
+    expect(await Effect.runPromise(probeLauncherVersion(runner, '/bin/dsh'))).toBe('0.2.3-alpha.4')
     expect(calls.at(-1)?.timeoutMs).toBe(DEFAULT_VERSION_PROBE_TIMEOUT_MS)
   })
 
   it('treats a non-zero exit or a timeout as no version', async () => {
     const failed: CommandRunnerShape = () =>
-      Effect.succeed({ status: 1, stdout: '0.2.1-rc.2', stderr: 'boom' })
+      Effect.succeed({ status: 1, stdout: '0.2.3-alpha.4', stderr: 'boom' })
     const timedOut: CommandRunnerShape = () =>
       Effect.succeed({ status: null, stdout: '', stderr: '' })
     expect(await Effect.runPromise(probeLauncherVersion(failed, '/bin/dsh'))).toBeUndefined()
@@ -166,9 +170,9 @@ describe('launcher version probe', () => {
     const runner: CommandRunnerShape = (_command, _args, options) =>
       Effect.succeed({
         status: 0,
-        stdout: options?.env === env ? '0.2.1-rc.2\n' : '',
+        stdout: options?.env === env ? '0.2.3-alpha.4\n' : '',
         stderr: '',
       })
-    expect(await Effect.runPromise(versionProbe(runner, env)('/bin/dsh'))).toBe('0.2.1-rc.2')
+    expect(await Effect.runPromise(versionProbe(runner, env)('/bin/dsh'))).toBe('0.2.3-alpha.4')
   })
 })

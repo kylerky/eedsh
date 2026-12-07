@@ -11,8 +11,8 @@ A config module SHALL export a synchronous function as its default export. The f
 
 #### Scenario: The selected version is available as a plain value
 
-- **WHEN** `--dsh` selects `0.2.1-rc.5` and the config factory reads its input version
-- **THEN** the factory receives `0.2.1-rc.5` as a string
+- **WHEN** `--dsh` selects `0.2.3-alpha.5` and the config factory reads its input version
+- **THEN** the factory receives `0.2.3-alpha.5` as a string
 - **AND** the factory MAY branch on that value while composing the profile
 
 #### Scenario: Evaluation needs no ambient state

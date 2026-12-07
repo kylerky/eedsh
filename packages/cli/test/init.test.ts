@@ -311,7 +311,7 @@ interface DshFixture {
   readonly version: string
 }
 
-async function writeDshFixture(version = '0.2.1-rc.2'): Promise<DshFixture> {
+async function writeDshFixture(version = '0.2.3-alpha.4'): Promise<DshFixture> {
   await mkdir(tempRoot, { recursive: true })
   const dir = await mkdtemp(join(tempRoot, 'init-dsh-'))
   await mkdir(join(dir, 'lib'), { recursive: true })
@@ -368,7 +368,7 @@ describe('init installation anchor', () => {
   })
 
   it('reports an existing anchor without querying anything', async () => {
-    const fixture = await writeDshFixture('0.2.1-rc.5')
+    const fixture = await writeDshFixture('0.2.3-alpha.5')
     const h = harness({
       env: { DSH_HOME: anchorHome },
       files: { ...fixtureFiles(fixture), [anchorPath]: anchorJson(fixture) },
@@ -403,8 +403,8 @@ describe('init installation anchor', () => {
   })
 
   it('keeps the project files and refreshes the anchor on a re-run', async () => {
-    const first = await writeDshFixture('0.2.1-rc.2')
-    const second = await writeDshFixture('0.2.1-rc.5')
+    const first = await writeDshFixture('0.2.3-alpha.4')
+    const second = await writeDshFixture('0.2.3-alpha.5')
     const h = harness({
       env: { DSH_HOME: anchorHome },
       files: { ...fixtureFiles(first), ...fixtureFiles(second) },

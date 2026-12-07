@@ -11,7 +11,7 @@ import type { DiscoveredDshInstallation } from '../../src/dsh'
  * @param version - the selected installation version.
  * @returns the loaded bridge.
  */
-export async function loadTestBridge(version = '0.2.1-rc.2'): Promise<DshBridge> {
+export async function loadTestBridge(version = '0.2.3-alpha.4'): Promise<DshBridge> {
   const require = createRequire(import.meta.url)
   const anchor = require.resolve('@deepseek-ai/dsh/package.json')
   const boot = (await import(

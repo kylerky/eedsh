@@ -25,7 +25,7 @@ const CAPABILITIES = [
 
 async function fakeInstallation(
   capabilities: readonly string[] = CAPABILITIES,
-  version = '0.2.1-rc.5',
+  version = '0.2.3-alpha.5',
 ): Promise<{ anchor: string; packageDir: string; binPath: string }> {
   const dir = await mkdtemp(join(tmpdir(), 'eedsh-bridge-install-'))
   await mkdir(join(dir, 'lib'), { recursive: true })
@@ -74,11 +74,11 @@ async function installationOf(capabilities?: readonly string[], version?: string
 
 describe('DSH capability bridge', () => {
   it('loads app-boot from the selected installation and returns the bridge value', async () => {
-    const installation = await installationOf(undefined, '0.2.1-rc.5')
+    const installation = await installationOf(undefined, '0.2.3-alpha.5')
     const loaded = await loadDshBridge(installation)
     expect(Result.isSuccess(loaded)).toBe(true)
     if (Result.isFailure(loaded)) throw loaded.failure
-    expect(loaded.success.version).toBe('0.2.1-rc.5')
+    expect(loaded.success.version).toBe('0.2.3-alpha.5')
     expect(loaded.success.installation.installAnchor).toBe(installation.installAnchor)
     for (const capability of CAPABILITIES) {
       expect(typeof (loaded.success as unknown as Record<string, unknown>)[capability]).toBe(
@@ -107,7 +107,7 @@ describe('DSH capability bridge', () => {
       join(boot, 'package.json'),
       JSON.stringify({
         name: '@deepseek-ai/dsh-app-boot',
-        version: '0.2.1-rc.5',
+        version: '0.2.3-alpha.5',
         main: 'missing.js',
       }),
     )
@@ -126,9 +126,9 @@ describe('DSH capability bridge', () => {
   })
 
   it('returns the exact selected version to the caller', async () => {
-    const installation = await installationOf(undefined, '0.2.2-alpha.2')
+    const installation = await installationOf(undefined, '0.2.3-alpha.6')
     const loaded = await loadDshBridge(installation)
     if (Result.isFailure(loaded)) throw loaded.failure
-    expect(loaded.success.version).toBe('0.2.2-alpha.2')
+    expect(loaded.success.version).toBe('0.2.3-alpha.6')
   })
 })

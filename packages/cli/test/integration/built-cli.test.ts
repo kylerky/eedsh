@@ -186,7 +186,7 @@ export default () => defineConfig()
       [cli, 'run', '--profile', 'home', '--no-sync', '--', '--version'],
       { cwd: root, env, timeout: 120_000 },
     )
-    expect(version.stdout).toContain('0.2.1-rc.2')
+    expect(version.stdout).toContain('0.2.3-alpha.4')
 
     const unknown = await capture(['run', '--profile', 'missing', '--no-sync'])
     expect(unknown.code).toBe(2)

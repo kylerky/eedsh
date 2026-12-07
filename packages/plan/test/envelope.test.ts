@@ -71,7 +71,7 @@ describe('validateConfigValue', () => {
     expect(Result.isSuccess(accepted)).toBe(true)
 
     const rejected = validateConfigValue({
-      dsh: '0.2.1-rc.2',
+      dsh: '0.2.3-alpha.4',
       profiles: { work: workProfile() },
     })
     expect(Result.isFailure(rejected)).toBe(true)

@@ -34,7 +34,7 @@ function generatedManifest(record: Record<string, unknown> = {}): Record<string,
       generationId: 'c'.repeat(64),
       planHash: 'a'.repeat(64),
       eedshVersion: '0.0.0',
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       layers: layerList(),
       bundles: [BUNDLE, '@eedsh/runtime', '@eedsh/generated'],
       packages: {
@@ -149,7 +149,7 @@ function generationRecord(overrides: Record<string, unknown> = {}): Record<strin
     generationId: 'c'.repeat(64),
     planHash: 'a'.repeat(64),
     eedshVersion: '0.0.0',
-    dshVersion: '0.2.1-rc.2',
+    dshVersion: '0.2.3-alpha.4',
     layers: layerList(),
     bundles: [BUNDLE, '@eedsh/runtime', '@eedsh/generated'],
     packages: {

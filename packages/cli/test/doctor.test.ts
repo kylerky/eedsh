@@ -773,9 +773,9 @@ describe('doctor snapshot checks', () => {
 describe('doctor DSH provenance and drift', () => {
   it('reports the discovered path and version without a finding when clean', async () => {
     const h = await published()
-    const result = await diagnose(h.fs.fs, { dsh: installation('0.2.1-rc.2') })
+    const result = await diagnose(h.fs.fs, { dsh: installation('0.2.3-alpha.4') })
     expect(result.dsh).toEqual({
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
       installAnchor: '/opt/dsh/package.json',
       supported: true,
     })
@@ -795,11 +795,11 @@ describe('doctor DSH provenance and drift', () => {
 
   it('warns about record drift and recommends eedsh sync', async () => {
     const h = await published()
-    const result = await diagnose(h.fs.fs, { dsh: installation('0.2.1-rc.5') })
+    const result = await diagnose(h.fs.fs, { dsh: installation('0.2.3-alpha.5') })
     const finding = result.findings.find((item) => item.check === 'dsh')
     expect(finding?.severity).toBe('warning')
-    expect(finding?.message).toContain('0.2.1-rc.2')
-    expect(finding?.message).toContain('0.2.1-rc.5')
+    expect(finding?.message).toContain('0.2.3-alpha.4')
+    expect(finding?.message).toContain('0.2.3-alpha.5')
     expect(finding?.message).toContain('eedsh sync')
     expect(doctorExitCode(result, false)).toBe(0)
     expect(doctorExitCode(result, true)).toBe(1)
@@ -815,7 +815,11 @@ describe('doctor DSH provenance and drift', () => {
 
   it('reports a version-1 authoritative plan instead of reading it', async () => {
     const h = await published()
-    const content = JSON.stringify({ format: 'eedsh/profile-plan', version: 1, dsh: '0.2.1-rc.2' })
+    const content = JSON.stringify({
+      format: 'eedsh/profile-plan',
+      version: 1,
+      dsh: '0.2.3-alpha.4',
+    })
     h.fs.files.set(planPath(h), content)
     editRecord(h, (record) => {
       record.eedsh.planHash = sha256(content)
@@ -829,9 +833,9 @@ describe('doctor DSH provenance and drift', () => {
 
   it('prints provenance before the findings in the report', async () => {
     const h = await published()
-    const result = await diagnose(h.fs.fs, { dsh: installation('0.2.1-rc.2') })
+    const result = await diagnose(h.fs.fs, { dsh: installation('0.2.3-alpha.4') })
     const lines = formatDoctorReport(result)
-    expect(lines[0]).toContain('0.2.1-rc.2')
+    expect(lines[0]).toContain('0.2.3-alpha.4')
     expect(lines[0]).toContain('/opt/dsh/package.json')
   })
 })

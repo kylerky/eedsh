@@ -20,7 +20,7 @@ import { fakePackageManager, fakePreflight, fakeSyncLock } from '../support/fake
 const root = process.cwd()
 const tempRoot = join(root, 'packages/cli/.tmp')
 const SOURCE_NAME = '@fixture/source-bundle'
-const version = '0.2.1-rc.2'
+const version = '0.2.3-alpha.4'
 
 function sourceConfig(url: string): string {
   return `import { defineConfig } from '@eedsh/config'

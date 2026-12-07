@@ -31,7 +31,7 @@ When the runtime can read both the generation record's exact `dshVersion` and th
 
 #### Scenario: Generation was published with another DSH
 
-- **WHEN** the generation record names `0.2.1-rc.2` and the running installation is `0.2.1-rc.5`
+- **WHEN** the generation record names `0.2.3-alpha.4` and the running installation is `0.2.3-alpha.5`
 - **THEN** the runtime logs a warning naming both versions and recommending `eedsh sync`
 - **AND** the watcher remains registered
 

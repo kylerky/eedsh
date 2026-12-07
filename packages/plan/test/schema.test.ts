@@ -271,7 +271,7 @@ describe('plan policy', () => {
   })
 
   it('rejects a dsh field on a version-2 plan', () => {
-    for (const dsh of ['0.2.1-rc.2', 'latest', '^0.2.1', 1]) {
+    for (const dsh of ['0.2.3-alpha.4', 'latest', '^0.2.1', 1]) {
       expectRejected(plan({ dsh }), ['dsh'], /excess property|Expected never/)
     }
   })

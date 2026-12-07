@@ -225,7 +225,7 @@ describe('removed DSH declaration', () => {
 
   it('rejects a plain-config dsh field and names it', () => {
     const result = validateConfigValue({
-      dsh: '0.2.1-rc.2',
+      dsh: '0.2.3-alpha.4',
       profiles: { work: { bundles: [{ kind: 'bundle', name: '@deepseek-ai/dsh-base' }] } },
     })
     expect(Result.isFailure(result)).toBe(true)

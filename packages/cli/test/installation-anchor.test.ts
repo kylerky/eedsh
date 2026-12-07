@@ -87,16 +87,16 @@ describe('CLI installation anchor location', () => {
 describe('CLI installation anchor validation', () => {
   it('accepts a supported @deepseek-ai/dsh record', async () => {
     const home = await tempDir('anchor-valid-')
-    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.1-rc.2')
+    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.3-alpha.4')
     const record = {
       format: 1 as const,
       installAnchor: installation.anchor,
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
     }
     const validated = await run(validateRecordedInstallation(record))
     expect(Result.isSuccess(validated)).toBe(true)
     if (Result.isSuccess(validated)) {
-      expect(validated.success.version).toBe('0.2.1-rc.2')
+      expect(validated.success.version).toBe('0.2.3-alpha.4')
       expect(validated.success.installAnchor).toBe(installation.anchor)
       expect(validated.success.packageDir).toBe(installation.dir)
       expect(validated.success.binPath).toBe(join(installation.dir, 'lib', 'bin.js'))
@@ -109,7 +109,7 @@ describe('CLI installation anchor validation', () => {
       validateRecordedInstallation({
         format: 1,
         installAnchor: join(home, 'missing', 'package.json'),
-        version: '0.2.1-rc.2',
+        version: '0.2.3-alpha.4',
       }),
     )
     expect(failure.code).toBe('dsh.anchor_invalid')
@@ -138,22 +138,22 @@ describe('CLI installation anchor validation', () => {
     )
     expect(failure.code).toBe('dsh.unsupported_version')
     expect(failure.version).toBe('0.3.0')
-    expect(failure.range).toBe('^0.2.1-rc.2')
+    expect(failure.range).toBe('^0.2.3-alpha.4')
   })
 
   it('rejects a record version that disagrees with the manifest', async () => {
     const home = await tempDir('anchor-version-')
-    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.1-rc.2')
+    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.3-alpha.4')
     const failure = await failureOf(
       validateRecordedInstallation({
         format: 1,
         installAnchor: installation.anchor,
-        version: '0.2.1-rc.5',
+        version: '0.2.3-alpha.5',
       }),
     )
     expect(failure.code).toBe('dsh.anchor_invalid')
-    expect(failure.message).toContain('0.2.1-rc.5')
-    expect(failure.message).toContain('0.2.1-rc.2')
+    expect(failure.message).toContain('0.2.3-alpha.5')
+    expect(failure.message).toContain('0.2.3-alpha.4')
   })
 })
 
@@ -164,7 +164,7 @@ describe('CLI installation anchor decoder', () => {
     const record = {
       format: 1 as const,
       installAnchor: '/opt/dsh/package.json',
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
       launcher: '/opt/dsh/bin/dsh',
       manager: 'pnpm' as const,
       recordedBy: 'sync',
@@ -297,14 +297,14 @@ describe('CLI installation anchor decoder', () => {
 describe('CLI installation anchor snapshots', () => {
   it('reads a written record and reports an absent one', async () => {
     const home = await tempDir('anchor-snapshot-')
-    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.1-rc.2')
+    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.3-alpha.4')
     const env = { DSH_HOME: home }
     expect((await run(readInstallationAnchorSnapshot(env))).record).toBeUndefined()
 
     const record = anchorForInstallation(
       {
         installAnchor: installation.anchor,
-        version: '0.2.1-rc.2',
+        version: '0.2.3-alpha.4',
       },
       { recordedBy: 'sync', manager: 'pnpm', launcher: join(home, 'bin', 'dsh') },
     )
@@ -316,13 +316,13 @@ describe('CLI installation anchor snapshots', () => {
 
   it('removes the retired anchor and its empty directory on write', async () => {
     const home = await tempDir('anchor-retired-')
-    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.1-rc.2')
+    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.3-alpha.4')
     const env = { DSH_HOME: home }
     await mkdir(join(home, '.eedsh'), { recursive: true })
     writeFileSync(join(home, '.eedsh', 'installation.json'), '{}')
 
     const record = anchorForInstallation(
-      { installAnchor: installation.anchor, version: '0.2.1-rc.2' },
+      { installAnchor: installation.anchor, version: '0.2.3-alpha.4' },
       { recordedBy: 'sync' },
     )
     expect(await run(writeInstallationAnchor(env, record))).toEqual({ ok: true })
@@ -332,14 +332,14 @@ describe('CLI installation anchor snapshots', () => {
 
   it('leaves a retired directory that holds other content', async () => {
     const home = await tempDir('anchor-retired-other-')
-    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.1-rc.2')
+    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.3-alpha.4')
     const env = { DSH_HOME: home }
     await mkdir(join(home, '.eedsh'), { recursive: true })
     writeFileSync(join(home, '.eedsh', 'installation.json'), '{}')
     writeFileSync(join(home, '.eedsh', 'keep.txt'), 'keep')
 
     const record = anchorForInstallation(
-      { installAnchor: installation.anchor, version: '0.2.1-rc.2' },
+      { installAnchor: installation.anchor, version: '0.2.3-alpha.4' },
       { recordedBy: 'sync' },
     )
     expect(await run(writeInstallationAnchor(env, record))).toEqual({ ok: true })
@@ -363,7 +363,7 @@ describe('CLI installation anchor snapshots', () => {
 describe('CLI explicit installation selection', () => {
   it('accepts a package directory and rejects a non-DSH path', async () => {
     const home = await tempDir('anchor-selection-')
-    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.1-rc.2')
+    const installation = await writePackage(home, 'dsh', '@deepseek-ai/dsh', '0.2.3-alpha.4')
     const selected = await run(installationFromSelection(installation.dir, home))
     expect(Result.isSuccess(selected)).toBe(true)
 
@@ -383,7 +383,7 @@ describe('CLI explicit installation selection', () => {
 })
 
 describe('CLI package manifest launcher resolution', () => {
-  const identity = { name: '@deepseek-ai/dsh', version: '0.2.1-rc.2' }
+  const identity = { name: '@deepseek-ai/dsh', version: '0.2.3-alpha.4' }
 
   async function writeManifest(
     prefix: string,

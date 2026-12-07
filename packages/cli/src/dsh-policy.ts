@@ -6,7 +6,7 @@
 import { createRequire } from 'node:module'
 
 /** The one DSH release range eedsh supports. */
-export const SUPPORTED_DSH_RANGE = '^0.2.1-rc.2'
+export const SUPPORTED_DSH_RANGE = '^0.2.3-alpha.4'
 
 interface Semver {
   satisfies(version: string, range: string, options?: { includePrerelease?: boolean }): boolean

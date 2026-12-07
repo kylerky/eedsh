@@ -79,7 +79,7 @@ describe('preview cache', () => {
     const first = await prepare({
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -98,7 +98,7 @@ describe('preview cache', () => {
     const second = await prepare({
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -116,7 +116,7 @@ describe('preview cache', () => {
     const first = await prepare({
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -126,7 +126,7 @@ describe('preview cache', () => {
     const second = await prepare({
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.5',
+      dshVersion: '0.2.3-alpha.5',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -158,7 +158,7 @@ describe('preview cache', () => {
     const input = {
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -178,7 +178,7 @@ describe('preview cache', () => {
     const first = await prepare({
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -191,7 +191,7 @@ describe('preview cache', () => {
     const second = await prepare({
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -204,7 +204,7 @@ describe('preview cache', () => {
     const third = await prepare({
       profileName: 'work',
       profileDir,
-      dshVersion: '0.2.1-rc.2',
+      dshVersion: '0.2.3-alpha.4',
       specs: [{ name: '@acme/x', version: '1.2.3' }],
       env: {},
       cacheRoot,
@@ -221,7 +221,7 @@ describe('preview cache', () => {
       prepare({
         profileName: 'work',
         profileDir: dir,
-        dshVersion: '0.2.1-rc.2',
+        dshVersion: '0.2.3-alpha.4',
         specs: [{ name: '@acme/x', version: '1.2.3' }],
         env: {},
         cacheRoot: join(work, 'cache'),

@@ -105,7 +105,7 @@ describe('validatePlan', () => {
   it('accepts version 2 and rejects version 1 and a dsh field', () => {
     expect(Result.isSuccess(validatePlan(plan()))).toBe(true)
     expect(Result.isFailure(validatePlan(plan({ version: 1 })))).toBe(true)
-    expect(Result.isFailure(validatePlan(plan({ dsh: '0.2.1-rc.2' })))).toBe(true)
+    expect(Result.isFailure(validatePlan(plan({ dsh: '0.2.3-alpha.4' })))).toBe(true)
   })
 
   it('accepts anonymous layers and duplicate legacy layer ids', () => {

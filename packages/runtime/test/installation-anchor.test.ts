@@ -33,7 +33,7 @@ describe('installation anchor record', () => {
     const anchor = {
       format: 1,
       installAnchor: installAnchorAt(home),
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
       launcher: join(home, 'bin', 'dsh'),
       manager: 'pnpm' as const,
       recordedBy: 'sync',
@@ -57,7 +57,7 @@ describe('installation anchor file', () => {
     const anchor = {
       format: 1,
       installAnchor: installAnchorAt(home),
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
       recordedBy: 'runtime',
     }
     await writeInstallationAnchorFile(home, anchor)
@@ -73,15 +73,15 @@ describe('installation anchor file', () => {
     await writeInstallationAnchorFile(home, {
       format: 1,
       installAnchor: installAnchorAt(home),
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
     })
     await writeInstallationAnchorFile(home, {
       format: 1,
       installAnchor: installAnchorAt(home),
-      version: '0.2.1-rc.5',
+      version: '0.2.3-alpha.5',
     })
     const text = await readFile(installationAnchorPath(home), 'utf8')
-    expect(JSON.parse(text).version).toBe('0.2.1-rc.5')
+    expect(JSON.parse(text).version).toBe('0.2.3-alpha.5')
   })
 
   it('removes the retired record and its empty directory after a write', async () => {

@@ -26,7 +26,7 @@ import {
 
 const root = process.cwd()
 const fixture = join(root, 'packages/cli/test/fixtures/basic/config.ts')
-const version = '0.2.1-rc.2'
+const version = '0.2.3-alpha.4'
 
 async function tempDir(prefix: string): Promise<string> {
   await mkdir(join(root, 'packages/cli/.tmp'), { recursive: true })

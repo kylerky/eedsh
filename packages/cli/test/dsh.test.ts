@@ -113,18 +113,27 @@ describe('dsh resolution', () => {
   })
 })
 describe('supported DSH range policy', () => {
-  it('declares the supported range as ^0.2.1-rc.2', () => {
-    expect(SUPPORTED_DSH_RANGE).toBe('^0.2.1-rc.2')
+  it('declares the supported range as ^0.2.3-alpha.4', () => {
+    expect(SUPPORTED_DSH_RANGE).toBe('^0.2.3-alpha.4')
   })
 
   it('accepts the current release line, including prereleases', () => {
-    for (const version of ['0.2.1-rc.2', '0.2.1-rc.5', '0.2.2-alpha.2', '0.2.1', '0.2.2']) {
+    for (const version of ['0.2.3-alpha.4', '0.2.3-alpha.5', '0.2.3-rc.1', '0.2.3', '0.2.4']) {
       expect(supportsDshVersion(version), version).toBe(true)
     }
   })
 
   it('rejects versions outside the range', () => {
-    for (const version of ['0.2.0', '0.2.1-rc.1', '0.3.0', '1.0.0', 'latest', '']) {
+    for (const version of [
+      '0.2.0',
+      '0.2.1-rc.2',
+      '0.2.2',
+      '0.2.3-alpha.3',
+      '0.3.0',
+      '1.0.0',
+      'latest',
+      '',
+    ]) {
       expect(supportsDshVersion(version), version).toBe(false)
     }
   })
@@ -132,11 +141,11 @@ describe('supported DSH range policy', () => {
 describe('DSH discovery precedence', () => {
   it('prefers --dsh, then the anchor, then PATH, then the project', async () => {
     const rootDir = await tempDir('discovery-')
-    const explicit = await writeInstallation(rootDir, 'explicit', '0.2.1-rc.2')
-    const anchor = await writeInstallation(rootDir, 'anchor', '0.2.1-rc.5')
+    const explicit = await writeInstallation(rootDir, 'explicit', '0.2.3-alpha.4')
+    const anchor = await writeInstallation(rootDir, 'anchor', '0.2.3-alpha.5')
     const pathDir = join(rootDir, 'bin')
     await mkdir(pathDir, { recursive: true })
-    const pathInstall = await writeInstallation(rootDir, 'path-install', '0.2.2-alpha.2')
+    const pathInstall = await writeInstallation(rootDir, 'path-install', '0.2.3-alpha.6')
     await symlink(pathInstall.bin, join(pathDir, 'dsh'))
     const project = join(rootDir, 'project')
     await writeInstallation(join(project, 'node_modules', '@deepseek-ai'), 'dsh', '0.2.1')
@@ -152,21 +161,21 @@ describe('DSH discovery precedence', () => {
     })
     expect(Result.isSuccess(withExplicit)).toBe(true)
     if (Result.isSuccess(withExplicit)) {
-      expect(withExplicit.success.version).toBe('0.2.1-rc.2')
+      expect(withExplicit.success.version).toBe('0.2.3-alpha.4')
       expect(withExplicit.success.source).toBe('explicit')
     }
 
     const withAnchor = await discover({ env, cwd: project })
     expect(Result.isSuccess(withAnchor)).toBe(true)
     if (Result.isSuccess(withAnchor)) {
-      expect(withAnchor.success.version).toBe('0.2.1-rc.5')
+      expect(withAnchor.success.version).toBe('0.2.3-alpha.5')
       expect(withAnchor.success.source).toBe('anchor')
     }
 
     const withPath = await discover({ env: { PATH: pathDir }, cwd: project })
     expect(Result.isSuccess(withPath)).toBe(true)
     if (Result.isSuccess(withPath)) {
-      expect(withPath.success.version).toBe('0.2.2-alpha.2')
+      expect(withPath.success.version).toBe('0.2.3-alpha.6')
       expect(withPath.success.source).toBe('path')
       expect(withPath.success.binPath).toBe(await realpath(join(pathDir, 'dsh')))
     }
@@ -186,7 +195,7 @@ describe('DSH discovery precedence', () => {
 
   it('accepts a package directory or its package.json', async () => {
     const rootDir = await tempDir('discovery-input-')
-    const installation = await writeInstallation(rootDir, 'dsh', '0.2.1-rc.2')
+    const installation = await writeInstallation(rootDir, 'dsh', '0.2.3-alpha.4')
     for (const explicit of [installation.dir, installation.anchor]) {
       const result = await discover({ explicit, env: {}, cwd: rootDir })
       expect(Result.isSuccess(result), explicit).toBe(true)
@@ -202,7 +211,7 @@ describe('DSH discovery precedence', () => {
     const rootDir = await tempDir('discovery-invalid-')
     const pathDir = join(rootDir, 'bin')
     await mkdir(pathDir, { recursive: true })
-    const pathInstall = await writeInstallation(rootDir, 'path-install', '0.2.1-rc.2')
+    const pathInstall = await writeInstallation(rootDir, 'path-install', '0.2.3-alpha.4')
     await writeFile(join(pathDir, 'dsh'), pathInstall.bin)
     const notDsh = join(rootDir, 'other')
     await mkdir(notDsh, { recursive: true })
@@ -231,11 +240,11 @@ describe('DSH discovery precedence', () => {
 
   it('returns one installation object carrying anchor, launcher, version, and source', async () => {
     const rootDir = await tempDir('discovery-shape-')
-    const installation = await writeInstallation(rootDir, 'dsh', '0.2.1-rc.2')
+    const installation = await writeInstallation(rootDir, 'dsh', '0.2.3-alpha.4')
     const result = await discover({ explicit: installation.dir, env: {}, cwd: rootDir })
     if (Result.isFailure(result)) throw result.failure
     expect(result.success).toMatchObject({
-      version: '0.2.1-rc.2',
+      version: '0.2.3-alpha.4',
       installAnchor: installation.anchor,
       packageDir: installation.dir,
       binPath: installation.bin,
@@ -249,7 +258,7 @@ describe('DSH discovery precedence', () => {
     await mkdir(binDir, { recursive: true })
     await writeFile(
       join(rootDir, 'package.json'),
-      JSON.stringify({ name: '@deepseek-ai/dsh', version: '0.2.1-rc.5' }),
+      JSON.stringify({ name: '@deepseek-ai/dsh', version: '0.2.3-alpha.5' }),
     )
     await mkdir(join(rootDir, 'lib'), { recursive: true })
     await writeFile(join(rootDir, 'lib', 'bin.js'), '#!/usr/bin/env node\n')
@@ -262,7 +271,7 @@ describe('DSH discovery precedence', () => {
     expect(Result.isSuccess(result)).toBe(true)
     if (Result.isSuccess(result)) {
       expect(result.success.source).toBe('path')
-      expect(result.success.version).toBe('0.2.1-rc.5')
+      expect(result.success.version).toBe('0.2.3-alpha.5')
       // The launcher's case depends on the filesystem, so compare case-insensitively
       // the way Windows would.
       expect(result.success.binPath.toLowerCase()).toBe((await realpath(launcher)).toLowerCase())
@@ -273,7 +282,7 @@ describe('DSH discovery precedence', () => {
 describe('DSH version validation', () => {
   it('accepts a supported installation and returns it', async () => {
     const rootDir = await tempDir('discovery-version-')
-    const installation = await writeInstallation(rootDir, 'dsh', '0.2.2-alpha.2')
+    const installation = await writeInstallation(rootDir, 'dsh', '0.2.3-alpha.6')
     const discovered = await discover({
       explicit: installation.dir,
       env: {},
@@ -305,7 +314,7 @@ describe('DSH version validation', () => {
 describe('recorded installation anchor', () => {
   it('resolves an unmappable pnpm shim through a valid recorded anchor', async () => {
     const rootDir = await tempDir('discovery-recorded-')
-    const installation = await writeInstallation(rootDir, 'install', '0.2.1-rc.2')
+    const installation = await writeInstallation(rootDir, 'install', '0.2.3-alpha.4')
     const bin = await unmappableLauncher(rootDir)
     const record = recordedAnchor(installation, { launcher: bin.launcher, manager: 'pnpm' })
     const probes: string[] = []
@@ -313,12 +322,12 @@ describe('recorded installation anchor', () => {
       readAnchor: () => Effect.succeed(record),
       probeVersion: (launcher) => {
         probes.push(launcher)
-        return Effect.succeed('0.2.1-rc.2')
+        return Effect.succeed('0.2.3-alpha.4')
       },
     }
     const result = await discover({ env: { PATH: bin.dir }, cwd: rootDir }, context)
     if (Result.isFailure(result)) throw result.failure
-    expect(result.success.version).toBe('0.2.1-rc.2')
+    expect(result.success.version).toBe('0.2.3-alpha.4')
     expect(result.success.source).toBe('recorded')
     expect(result.success.installAnchor).toBe(installation.anchor)
     expect(result.success.packageDir).toBe(installation.dir)
@@ -328,9 +337,9 @@ describe('recorded installation anchor', () => {
 
   it('keeps --dsh and EEDSH_DSH_ANCHOR ahead of the record', async () => {
     const rootDir = await tempDir('discovery-recorded-explicit-')
-    const explicit = await writeInstallation(rootDir, 'explicit', '0.2.1-rc.2')
-    const envAnchor = await writeInstallation(rootDir, 'env-anchor', '0.2.1-rc.5')
-    const recorded = await writeInstallation(rootDir, 'recorded', '0.2.2-alpha.2')
+    const explicit = await writeInstallation(rootDir, 'explicit', '0.2.3-alpha.4')
+    const envAnchor = await writeInstallation(rootDir, 'env-anchor', '0.2.3-alpha.5')
+    const recorded = await writeInstallation(rootDir, 'recorded', '0.2.3-alpha.6')
     const bin = await unmappableLauncher(rootDir)
     const record = recordedAnchor(recorded, { launcher: bin.launcher })
     const probe = () => {
@@ -351,7 +360,7 @@ describe('recorded installation anchor', () => {
     )
     if (Result.isFailure(withExplicit)) throw withExplicit.failure
     expect(withExplicit.success.source).toBe('explicit')
-    expect(withExplicit.success.version).toBe('0.2.1-rc.2')
+    expect(withExplicit.success.version).toBe('0.2.3-alpha.4')
 
     const withEnvAnchor = await discover(
       { env: { PATH: bin.dir, EEDSH_DSH_ANCHOR: envAnchor.anchor }, cwd: rootDir },
@@ -359,18 +368,18 @@ describe('recorded installation anchor', () => {
     )
     if (Result.isFailure(withEnvAnchor)) throw withEnvAnchor.failure
     expect(withEnvAnchor.success.source).toBe('anchor')
-    expect(withEnvAnchor.success.version).toBe('0.2.1-rc.5')
+    expect(withEnvAnchor.success.version).toBe('0.2.3-alpha.5')
   })
 
   it('uses the record without a PATH launcher and never probes', async () => {
     const rootDir = await tempDir('discovery-recorded-nopath-')
-    const installation = await writeInstallation(rootDir, 'install', '0.2.1-rc.2')
+    const installation = await writeInstallation(rootDir, 'install', '0.2.3-alpha.4')
     let probes = 0
     const context: DiscoveryContext = {
       readAnchor: () => Effect.succeed(recordedAnchor(installation)),
       probeVersion: () => {
         probes += 1
-        return Effect.succeed('0.2.1-rc.2')
+        return Effect.succeed('0.2.3-alpha.4')
       },
     }
     const result = await discover({ env: {}, cwd: rootDir }, context)
@@ -381,9 +390,9 @@ describe('recorded installation anchor', () => {
 
   it('ignores a stale record and fails the launcher without project fallback', async () => {
     const rootDir = await tempDir('discovery-recorded-stale-')
-    const installation = await writeInstallation(rootDir, 'install', '0.2.1-rc.2')
+    const installation = await writeInstallation(rootDir, 'install', '0.2.3-alpha.4')
     const project = join(rootDir, 'project')
-    await writeInstallation(join(project, 'node_modules', '@deepseek-ai'), 'dsh', '0.2.1-rc.2')
+    await writeInstallation(join(project, 'node_modules', '@deepseek-ai'), 'dsh', '0.2.3-alpha.4')
     const bin = await unmappableLauncher(rootDir)
     const record = recordedAnchor(installation, { launcher: join(rootDir, 'elsewhere', 'dsh') })
     let probes = 0
@@ -391,7 +400,7 @@ describe('recorded installation anchor', () => {
       readAnchor: () => Effect.succeed(record),
       probeVersion: () => {
         probes += 1
-        return Effect.succeed('0.2.1-rc.2')
+        return Effect.succeed('0.2.3-alpha.4')
       },
     }
     const failure = failureOf(await discover({ env: { PATH: bin.dir }, cwd: project }, context))
@@ -414,9 +423,9 @@ describe('recorded installation anchor', () => {
         Effect.succeed({
           format: 1,
           installAnchor: join(rootDir, 'gone', 'package.json'),
-          version: '0.2.1-rc.2',
+          version: '0.2.3-alpha.4',
         }),
-      probeVersion: () => Effect.succeed('0.2.1-rc.2'),
+      probeVersion: () => Effect.succeed('0.2.3-alpha.4'),
     }
     const failure = failureOf(await discover({ env: { PATH: bin.dir }, cwd: rootDir }, context))
     expect(failure.code).toBe('dsh.launcher_unresolved')
@@ -425,7 +434,7 @@ describe('recorded installation anchor', () => {
 
   it('does not fall through to a project package when a PATH launcher is unresolved', async () => {
     const rootDir = await tempDir('discovery-recorded-nofallback-')
-    await writeInstallation(join(rootDir, 'node_modules', '@deepseek-ai'), 'dsh', '0.2.1-rc.2')
+    await writeInstallation(join(rootDir, 'node_modules', '@deepseek-ai'), 'dsh', '0.2.3-alpha.4')
     const bin = await unmappableLauncher(rootDir)
     const failure = failureOf(await discover({ env: { PATH: bin.dir }, cwd: rootDir }))
     expect(failure.code).toBe('dsh.launcher_unresolved')
@@ -433,7 +442,7 @@ describe('recorded installation anchor', () => {
 
   it('keeps project-local as the last fallback when no launcher and no record exist', async () => {
     const rootDir = await tempDir('discovery-recorded-project-')
-    await writeInstallation(join(rootDir, 'node_modules', '@deepseek-ai'), 'dsh', '0.2.1-rc.2')
+    await writeInstallation(join(rootDir, 'node_modules', '@deepseek-ai'), 'dsh', '0.2.3-alpha.4')
     const context: DiscoveryContext = {
       readAnchor: () => Effect.succeed(undefined),
       probeVersion: () => {
@@ -447,21 +456,21 @@ describe('recorded installation anchor', () => {
 
   it('rejects the record when dsh --version differs', async () => {
     const rootDir = await tempDir('discovery-recorded-mismatch-')
-    const installation = await writeInstallation(rootDir, 'install', '0.2.1-rc.2')
+    const installation = await writeInstallation(rootDir, 'install', '0.2.3-alpha.4')
     const bin = await unmappableLauncher(rootDir)
     const context: DiscoveryContext = {
       readAnchor: () => Effect.succeed(recordedAnchor(installation, { launcher: bin.launcher })),
-      probeVersion: () => Effect.succeed('0.2.1-rc.5'),
+      probeVersion: () => Effect.succeed('0.2.3-alpha.5'),
     }
     const failure = failureOf(await discover({ env: { PATH: bin.dir }, cwd: rootDir }, context))
     expect(failure.code).toBe('dsh.launcher_unresolved')
-    expect(failure.message).toContain('0.2.1-rc.5')
-    expect(failure.message).toContain('0.2.1-rc.2')
+    expect(failure.message).toContain('0.2.3-alpha.5')
+    expect(failure.message).toContain('0.2.3-alpha.4')
   })
 
   it('rejects the record when the launcher probe fails', async () => {
     const rootDir = await tempDir('discovery-recorded-probefail-')
-    const installation = await writeInstallation(rootDir, 'install', '0.2.1-rc.2')
+    const installation = await writeInstallation(rootDir, 'install', '0.2.3-alpha.4')
     const bin = await unmappableLauncher(rootDir)
     const context: DiscoveryContext = {
       readAnchor: () => Effect.succeed(recordedAnchor(installation, { launcher: bin.launcher })),

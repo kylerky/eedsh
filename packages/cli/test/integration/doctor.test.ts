@@ -20,7 +20,7 @@ interface RecordShape {
 
 /** The discovered installation the published profile records. */
 const installation = {
-  version: '0.2.1-rc.2',
+  version: '0.2.3-alpha.4',
   installAnchor: '/dsh/package.json',
   binPath: '/dsh/lib/bin.js',
 }

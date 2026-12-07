@@ -21,7 +21,7 @@ import { createSourceRepository, SOURCE_BUNDLE_NAME } from '../support/source-fi
 
 const root = process.cwd()
 const tempRoot = join(root, 'packages/cli/.tmp')
-const version = '0.2.1-rc.2'
+const version = '0.2.3-alpha.4'
 
 function sourceBundleConfig(url: string): string {
   return `import { defineConfig } from '@eedsh/config'

@@ -54,7 +54,7 @@ function build(plan: ProfilePlan = fixturePlan()): GeneratedBundle {
     managedBundles,
     packages,
     eedshVersion: '0.0.0',
-    dshVersion: '0.2.1-rc.2',
+    dshVersion: '0.2.3-alpha.4',
   })
   if (Result.isFailure(built)) throw new Error(built.failure.message)
   return built.success
@@ -95,7 +95,7 @@ describe('generated bundle', () => {
     expect(metadata.generationId).toBe(result.generationId)
     expect(metadata.planHash).toBe(result.planHash)
     expect(metadata.eedshVersion).toBe('0.0.0')
-    expect(metadata.dshVersion).toBe('0.2.1-rc.2')
+    expect(metadata.dshVersion).toBe('0.2.3-alpha.4')
     expect(typeof metadata.dshVersion).toBe('string')
     expect(metadata.bundles).toEqual(managedBundles)
     expect(metadata.packages).toEqual(packages)

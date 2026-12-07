@@ -44,7 +44,7 @@ eedsh --help | --version
   `dsh` launcher on `PATH`, then the recorded anchor, then a project-local
   package. The path may be the package directory or its `package.json`. An
   invalid explicit selection fails instead of falling through, and the discovered
-  version must satisfy `^0.2.1-rc.2`. Only `sync` and the sync step of `run`
+  version must satisfy `^0.2.3-alpha.4`. Only `sync` and the sync step of `run`
   bootstrap an unresolved `PATH` launcher through pnpm or npm global metadata;
   `doctor`, `repl`, and `run --no-sync` never query a package manager.
   `init`, `check`, and `doctor --profile` need no installation; `doctor` uses
