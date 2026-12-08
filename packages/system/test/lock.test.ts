@@ -1,17 +1,21 @@
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import {
+  makePosixSyncLock,
+  type PosixLockIo,
+  SyncLock,
+  SyncLocked,
+  type SyncLockShape,
+  syncLockLayer,
+  withSyncLock,
+} from '@eedsh/system'
 import { Deferred, Effect, Exit, Fiber } from 'effect'
 import * as PlatformError from 'effect/PlatformError'
 import { afterEach, describe, expect, it } from 'vitest'
-import { SyncLocked } from '../../src/internal/effect/errors'
-import { syncLockLayer } from '../../src/internal/effect/layer'
-import { SyncLock, type SyncLockShape } from '../../src/internal/effect/services'
-import { withSyncLock } from '../../src/internal/lock'
-import { makePosixSyncLock, type PosixLockIo } from '../../src/internal/lock-posix'
-import { failureOf } from '../support/effect'
-import { fakeSyncLock } from '../support/fakes'
-import { acquire, release } from '../support/lock'
+import { failureOf } from './support/effect'
+import { fakeSyncLock } from './support/fakes'
+import { acquire, release } from './support/lock'
 
 const tempRoot = join(process.cwd(), '.tmp')
 const dirs: string[] = []

@@ -8,6 +8,7 @@
  */
 import { dirname } from 'node:path'
 import { canonicalJson, type PlanSource } from '@eedsh/plan'
+import { withSyncLock } from '@eedsh/system'
 import { Effect } from 'effect'
 import * as FileSystem from 'effect/FileSystem'
 import type * as PlatformError from 'effect/PlatformError'
@@ -15,7 +16,6 @@ import type { ChildProcessSpawner } from 'effect/process'
 import * as Result from 'effect/Result'
 import { ProvisionFailure, type SyncLocked } from '../internal/effect/errors'
 import type { SyncLockShape } from '../internal/effect/services'
-import { withSyncLock } from '../internal/lock'
 import { type CommandResult, childProcessCommand, type ProvisionCommand } from './command'
 import {
   readSourceRecord,

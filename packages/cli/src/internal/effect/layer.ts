@@ -7,10 +7,11 @@
  */
 
 import type { DshBridge } from '@eedsh/config'
+import { syncLockLayer } from '@eedsh/system'
 import * as NodeServices from '@effect/platform-node/NodeServices'
 import { Effect, Layer, Ref, Stream } from 'effect'
 import * as FileSystem from 'effect/FileSystem'
-import * as PlatformError from 'effect/PlatformError'
+import type * as PlatformError from 'effect/PlatformError'
 import { ChildProcess, ChildProcessSpawner } from 'effect/process'
 import * as Result from 'effect/Result'
 import { boundedCommandRunner, pnpmInvocation } from '../../command-runner'
@@ -27,8 +28,6 @@ import { preflightLayer } from '../../preflight'
 import { bundlePatchLayers, resolveDescriptors, resolveOne } from '../../resolve'
 import { defaultSpawn, type SpawnLike } from '../../spawn'
 import { watchConfigDirectory } from '../../watch'
-import { posixSyncLock } from '../lock-posix'
-import { win32SyncLock } from '../lock-win32'
 import { DshFailure, DshResolveFailure, PackageInstallFailure } from './errors'
 import {
   BundleResolver,
@@ -50,8 +49,6 @@ import {
   type PackageManagerShape,
   type PreflightShape,
   Spawner,
-  SyncLock,
-  type SyncLockShape,
   Watcher,
   type WatcherShape,
 } from './services'
@@ -120,47 +117,8 @@ export const pnpmPackageManagerLayer: Layer.Layer<
   }),
 )
 
-/** Injectable platform implementations for tests and alternate hosts. */
-export interface SyncLockPlatforms {
-  readonly posix?: SyncLockShape
-  readonly win32?: SyncLockShape
-}
-
-/**
- * Platform-selected kernel sync lock. Linux and macOS use their native flock,
- * Windows uses its named semaphore, and every other platform fails closed
- * before materialization.
- * @param platform - platform to select for; defaults to the running platform.
- * @param platforms - implementation overrides for tests.
- * @returns the sync lock layer.
- */
-export function syncLockLayer(
-  platform: NodeJS.Platform = process.platform,
-  platforms: SyncLockPlatforms = {},
-): Layer.Layer<SyncLockShape> {
-  if (platform === 'linux' || platform === 'darwin') {
-    return Layer.succeed(SyncLock, platforms.posix ?? posixSyncLock)
-  }
-  if (platform === 'win32') {
-    return Layer.succeed(SyncLock, platforms.win32 ?? win32SyncLock)
-  }
-  return Layer.succeed(SyncLock, unsupportedSyncLock(platform))
-}
-
-function unsupportedSyncLock(platform: NodeJS.Platform): SyncLockShape {
-  return {
-    acquire: (lockPath) =>
-      Effect.fail(
-        PlatformError.systemError({
-          _tag: 'Unknown',
-          module: 'SyncLock',
-          method: 'syncLock',
-          pathOrDescriptor: lockPath,
-          description: `kernel-backed profile locking is not supported on ${platform}`,
-        }),
-      ),
-  }
-}
+// The sync lock layer moved to @eedsh/system (origin: this file, lines 123-163).
+export { type SyncLockPlatforms, syncLockLayer } from '@eedsh/system'
 
 /** The process's own standard output and standard error. */
 export const outputLayer: Layer.Layer<OutputShape> = Layer.succeed(Output, {

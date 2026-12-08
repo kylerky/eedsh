@@ -13,6 +13,10 @@ export default defineConfig({
         ),
       },
       {
+        find: '@eedsh/system',
+        replacement: fileURLToPath(new URL('packages/system/src/index.ts', import.meta.url)),
+      },
+      {
         find: '@eedsh/patch-contract',
         replacement: fileURLToPath(
           new URL('packages/patch-contract/src/index.ts', import.meta.url),

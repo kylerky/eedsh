@@ -3,23 +3,23 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { Effect } from 'effect'
-import * as PlatformError from 'effect/PlatformError'
-import * as Result from 'effect/Result'
-import { describe, expect, it } from 'vitest'
-import { SyncLocked } from '../../src/internal/effect/errors'
-import { syncLockLayer } from '../../src/internal/effect/layer'
-import { withSyncLock } from '../../src/internal/lock'
 import {
   makeWin32SyncLock,
+  SyncLocked,
+  syncLockLayer,
   WAIT_OBJECT_0,
   WAIT_TIMEOUT,
   type Win32Binding,
   win32LockName,
-} from '../../src/internal/lock-win32'
-import { failureOf } from '../support/effect'
-import { fakeSyncLock } from '../support/fakes'
-import { acquire, release } from '../support/lock'
+  withSyncLock,
+} from '@eedsh/system'
+import { Effect } from 'effect'
+import * as PlatformError from 'effect/PlatformError'
+import * as Result from 'effect/Result'
+import { describe, expect, it } from 'vitest'
+import { failureOf } from './support/effect'
+import { fakeSyncLock } from './support/fakes'
+import { acquire, release } from './support/lock'
 
 const lockPath = '/profiles/work/.eedsh/sync.lock'
 

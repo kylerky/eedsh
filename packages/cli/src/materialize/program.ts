@@ -6,6 +6,7 @@
 import { join } from 'node:path'
 import type { ConfigProvenance } from '@eedsh/config'
 import { canonicalJson, type ProfilePlan } from '@eedsh/plan'
+import { withSyncLock } from '@eedsh/system'
 import { Effect, Option } from 'effect'
 import * as FileSystem from 'effect/FileSystem'
 import type * as PlatformError from 'effect/PlatformError'
@@ -21,7 +22,6 @@ import type {
   PreflightShape,
   SyncLockShape,
 } from '../internal/effect/services'
-import { withSyncLock } from '../internal/lock'
 import type { Diagnostic } from './diagnostics'
 import { notice } from './diagnostics'
 import {

@@ -4,7 +4,7 @@
  * carries the lock; release closes it and never unlinks the file. Acquisition
  * verifies the descriptor still names the file at the lock path, because a lock
  * on a replaced (orphaned) file proves nothing.
- * @module @eedsh/cli/internal/lock-posix
+ * @module @eedsh/system/lock-posix
  */
 import { mkdir, open, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -12,8 +12,8 @@ import { tryLockExclusive } from '@deepseek-ai/node-addon-system/flock'
 import { Effect } from 'effect'
 import * as PlatformError from 'effect/PlatformError'
 import * as Result from 'effect/Result'
-import { SyncLocked } from './effect/errors'
-import type { SyncLockHandle, SyncLockShape } from './effect/services'
+import { SyncLocked } from './errors'
+import type { SyncLockHandle, SyncLockShape } from './services'
 
 /** How many times acquisition re-opens a lock file that was replaced. */
 export const POSIX_LOCK_ATTEMPTS = 3

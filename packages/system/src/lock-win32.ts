@@ -3,15 +3,15 @@
  * canonical profile lock path. It has no filesystem footprint; the kernel
  * releases the object when its last handle closes, including on any process
  * death. Contenders wait with a zero timeout and close their handle on failure.
- * @module @eedsh/cli/internal/lock-win32
+ * @module @eedsh/system/lock-win32
  */
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { Effect } from 'effect'
 import * as PlatformError from 'effect/PlatformError'
 import * as Result from 'effect/Result'
-import { SyncLocked } from './effect/errors'
-import type { SyncLockHandle, SyncLockShape } from './effect/services'
+import { SyncLocked } from './errors'
+import type { SyncLockHandle, SyncLockShape } from './services'
 
 const LOCK_NAMESPACE = 'Local\\'
 

@@ -3,12 +3,12 @@
  * lock itself is kernel-owned and provided by the {@link SyncLock} service;
  * this module only scopes it around the materialization effect, so a failed run
  * never leaves the profile locked.
- * @module @eedsh/cli/internal/lock
+ * @module @eedsh/system/lock
  */
 import { Effect } from 'effect'
 import type * as PlatformError from 'effect/PlatformError'
-import type { SyncLocked } from './effect/errors'
-import { SyncLock, type SyncLockShape } from './effect/services'
+import type { SyncLocked } from './errors'
+import { SyncLock, type SyncLockShape } from './services'
 
 /**
  * Run an effect while holding the profile sync lock.

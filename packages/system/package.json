@@ -1,0 +1,31 @@
+{
+  "name": "@eedsh/system",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The kernel-backed sync lock and platform-error classification shared by @eedsh/cli and @eedsh/superagent",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "dependencies": {
+    "@deepseek-ai/node-addon-system": "0.1.2",
+    "effect": "4.0.6",
+    "koffi": "3.1.1"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

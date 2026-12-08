@@ -199,6 +199,9 @@ importers:
       '@eedsh/runtime':
         specifier: workspace:*
         version: link:../runtime
+      '@eedsh/system':
+        specifier: workspace:*
+        version: link:../system
       '@effect/platform-node':
         specifier: 4.0.6
         version: 4.0.6(effect@4.0.6)(redis@6.3.0(@opentelemetry/api@1.9.1))
@@ -286,6 +289,22 @@ importers:
       '@eedsh/plugin-bundle':
         specifier: workspace:*
         version: link:../plugin-bundle
+
+  packages/system:
+    dependencies:
+      '@deepseek-ai/node-addon-system':
+        specifier: 0.1.2
+        version: 0.1.2
+      effect:
+        specifier: 4.0.6
+        version: 4.0.6
+      koffi:
+        specifier: 3.1.1
+        version: 3.1.1
+    devDependencies:
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
 
 packages:
 

@@ -5,6 +5,7 @@
  * platform's own `PlatformError` instead of a project-defined type.
  * @module @eedsh/cli/internal/effect/errors
  */
+import type { SyncLocked } from '@eedsh/system'
 import { Data } from 'effect'
 import type * as PlatformError from 'effect/PlatformError'
 
@@ -20,13 +21,8 @@ export class PreflightFailure extends Data.TaggedError('PreflightFailure')<{
   readonly warnings: readonly string[]
 }> {}
 
-/**
- * Another sync run holds the profile lock. Kernel locks expose no portable
- * holder identity, so the diagnostic carries only the lock path.
- */
-export class SyncLocked extends Data.TaggedError('SyncLocked')<{
-  readonly lockPath: string
-}> {}
+// SyncLocked moved to @eedsh/system (origin: this file, lines 23-29).
+export { SyncLocked } from '@eedsh/system'
 
 /** Checking the config project could not run. */
 export class CheckFailure extends Data.TaggedError('CheckFailure')<{

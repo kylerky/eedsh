@@ -17,6 +17,7 @@ import type {
 } from '@eedsh/config'
 import type { ProfilePlan } from '@eedsh/plan'
 import type { InstallationAnchor as InstallationAnchorRecord } from '@eedsh/runtime/installation-anchor'
+import type { SyncLockShape } from '@eedsh/system'
 import { Context, type Effect } from 'effect'
 import type * as FileSystem from 'effect/FileSystem'
 import type * as Path from 'effect/Path'
@@ -39,7 +40,6 @@ import type {
   DshResolveFailure,
   PackageInstallFailure,
   PreflightFailure,
-  SyncLocked,
 } from './errors'
 
 /** The two output sinks every command writes through. */
@@ -224,18 +224,8 @@ export const CommandRunner = Context.Service<CommandRunnerShape>('eedsh/CommandR
 /** Spawner service tag: launches a streaming child process for run and check. */
 export const Spawner = Context.Service<SpawnLike>('eedsh/Spawner')
 
-/** A held profile sync lock; releasing it returns the lock to the kernel. */
-export interface SyncLockHandle {
-  release: Effect.Effect<void>
-}
-
-/** Kernel-backed serialization of materialization for one profile. */
-export interface SyncLockShape {
-  acquire(lockPath: string): Effect.Effect<SyncLockHandle, SyncLocked | PlatformError.PlatformError>
-}
-
-/** Sync lock service tag. */
-export const SyncLock = Context.Service<SyncLockShape>('eedsh/SyncLock')
+// The SyncLock slice moved to @eedsh/system (origin: this file, lines 227-238).
+export { SyncLock, type SyncLockHandle, type SyncLockShape } from '@eedsh/system'
 
 /** Package installation service. */
 export interface PackageManagerShape {
