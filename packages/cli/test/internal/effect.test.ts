@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import type { ProfilePlan } from '@eedsh/plan'
+import { SyncLock } from '@eedsh/system'
 import * as NodeFileSystem from '@effect/platform-node/NodeFileSystem'
 import { Effect, Layer } from 'effect'
 import * as FileSystem from 'effect/FileSystem'
@@ -10,7 +11,6 @@ import {
   type PackageManagerShape,
   Preflight,
   type PreflightShape,
-  SyncLock,
 } from '../../src/internal/effect/services'
 import { materialize } from '../../src/materialize/program'
 import { failureOf } from '../support/effect'

@@ -11,6 +11,7 @@
  */
 import type { ConfigFailure } from '@eedsh/config'
 import type { PlanFailure } from '@eedsh/plan'
+import type { SyncLocked } from '@eedsh/system'
 import { Data } from 'effect'
 import * as PlatformError from 'effect/PlatformError'
 import * as Schema from 'effect/Schema'
@@ -26,7 +27,6 @@ import type {
   ProfileManifestInvalid,
   ProvisionFailure,
   SpawnFailure,
-  SyncLocked,
 } from '../internal/effect/errors'
 import type { PreviewError } from '../repl/preview'
 import type { ReplSessionError } from '../repl/session'

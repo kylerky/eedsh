@@ -1,12 +1,11 @@
+import { SyncLocked, type SyncLockShape } from '@eedsh/system'
 import { Deferred, Effect, Queue, Sink, Stream } from 'effect'
 import * as FileSystem from 'effect/FileSystem'
 import * as PlatformError from 'effect/PlatformError'
 import { ChildProcess, ChildProcessSpawner } from 'effect/process'
-import { SyncLocked } from '../../src/internal/effect/errors'
 import type {
   PackageManagerShape,
   PreflightShape,
-  SyncLockShape,
   WatcherShape,
 } from '../../src/internal/effect/services'
 import type { PathEvent } from '../../src/watch'

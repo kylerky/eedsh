@@ -6,6 +6,7 @@
  */
 
 import { type DshBridge, ResolutionError } from '@eedsh/config'
+import { SyncLock, type SyncLockShape, syncLockLayer } from '@eedsh/system'
 import * as NodeFileSystem from '@effect/platform-node/NodeFileSystem'
 import * as NodeServices from '@effect/platform-node/NodeServices'
 import { Effect, type Exit, Fiber, Layer } from 'effect'
@@ -33,7 +34,6 @@ import {
   configLoaderLayer,
   pnpmPackageManagerLayer,
   spawnerLayer,
-  syncLockLayer,
 } from '../../src/internal/effect/layer'
 import {
   BundleResolver,
@@ -56,8 +56,6 @@ import {
   Preflight,
   type PreflightShape,
   Spawner,
-  SyncLock,
-  type SyncLockShape,
   Watcher,
   type WatcherShape,
 } from '../../src/internal/effect/services'

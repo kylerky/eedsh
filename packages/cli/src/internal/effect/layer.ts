@@ -117,9 +117,6 @@ export const pnpmPackageManagerLayer: Layer.Layer<
   }),
 )
 
-// The sync lock layer moved to @eedsh/system (origin: this file, lines 123-163).
-export { type SyncLockPlatforms, syncLockLayer } from '@eedsh/system'
-
 /** The process's own standard output and standard error. */
 export const outputLayer: Layer.Layer<OutputShape> = Layer.succeed(Output, {
   stdout: (line) => {

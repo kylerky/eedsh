@@ -1,4 +1,5 @@
 import { PresetDefinitionError, ResolutionError, SourceDeclarationError } from '@eedsh/config'
+import { SyncLocked } from '@eedsh/system'
 import * as PlatformError from 'effect/PlatformError'
 import * as Schema from 'effect/Schema'
 import { describe, expect, it } from 'vitest'
@@ -14,7 +15,6 @@ import {
   PreflightFailure,
   ProvisionFailure,
   SpawnFailure,
-  SyncLocked,
 } from '../../src/internal/effect/errors'
 import { PreviewError } from '../../src/repl/preview'
 import { ReplSessionError } from '../../src/repl/session'

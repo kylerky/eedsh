@@ -1,15 +1,11 @@
 import { join } from 'node:path'
 import type { ConfigProvenance } from '@eedsh/config'
 import type { ProfilePlan } from '@eedsh/plan'
+import { SyncLock } from '@eedsh/system'
 import { Cause, Effect, Exit, Layer } from 'effect'
 import * as FileSystem from 'effect/FileSystem'
 import type { DshInstallationInfo } from '../../src/dsh'
-import {
-  BundleResolver,
-  PackageManager,
-  Preflight,
-  SyncLock,
-} from '../../src/internal/effect/services'
+import { BundleResolver, PackageManager, Preflight } from '../../src/internal/effect/services'
 import { type MaterializeOptions, materialize } from '../../src/materialize/program'
 import { fakeBundleResolver } from './cli'
 import { fakePackageManager, fakePreflight, fakeSyncLock, memoryFileSystem } from './fakes'

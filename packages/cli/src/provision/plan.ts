@@ -6,12 +6,12 @@
  * @module @eedsh/cli/provision/plan
  */
 import type { ProfilePlan } from '@eedsh/plan'
+import type { SyncLocked, SyncLockShape } from '@eedsh/system'
 import { Effect } from 'effect'
 import type * as FileSystem from 'effect/FileSystem'
 import type * as PlatformError from 'effect/PlatformError'
 import type { ChildProcessSpawner } from 'effect/process'
-import type { ProvisionFailure, SyncLocked } from '../internal/effect/errors'
-import type { SyncLockShape } from '../internal/effect/services'
+import type { ProvisionFailure } from '../internal/effect/errors'
 import type { ProvisionCommand } from './command'
 import { type ProvisionedSource, provisionSource } from './git'
 import { sourceLinkSpec } from './source'

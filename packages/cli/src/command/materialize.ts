@@ -6,6 +6,7 @@
  */
 import type { ConfigProvenance } from '@eedsh/config'
 import type { ProfilePlan } from '@eedsh/plan'
+import type { SyncLockShape } from '@eedsh/system'
 import { Effect } from 'effect'
 import type * as FileSystem from 'effect/FileSystem'
 import type { ChildProcessSpawner } from 'effect/process'
@@ -18,7 +19,6 @@ import {
   type EnvironmentShape,
   type PackageManagerShape,
   type PreflightShape,
-  type SyncLockShape,
 } from '../internal/effect/services'
 import { type MaterializeResult, materialize } from '../materialize/program'
 import { provisionPlanSources } from '../provision/plan'

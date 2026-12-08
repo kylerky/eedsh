@@ -1,5 +1,5 @@
+import type { SyncLockHandle, SyncLockShape } from '@eedsh/system'
 import { Effect } from 'effect'
-import type { SyncLockHandle, SyncLockShape } from '../../src/internal/effect/services'
 
 /**
  * Acquire a sync lock through its Effect interface.

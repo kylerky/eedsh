@@ -21,9 +21,6 @@ export class PreflightFailure extends Data.TaggedError('PreflightFailure')<{
   readonly warnings: readonly string[]
 }> {}
 
-// SyncLocked moved to @eedsh/system (origin: this file, lines 23-29).
-export { SyncLocked } from '@eedsh/system'
-
 /** Checking the config project could not run. */
 export class CheckFailure extends Data.TaggedError('CheckFailure')<{
   readonly code: string

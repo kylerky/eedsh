@@ -224,9 +224,6 @@ export const CommandRunner = Context.Service<CommandRunnerShape>('eedsh/CommandR
 /** Spawner service tag: launches a streaming child process for run and check. */
 export const Spawner = Context.Service<SpawnLike>('eedsh/Spawner')
 
-// The SyncLock slice moved to @eedsh/system (origin: this file, lines 227-238).
-export { SyncLock, type SyncLockHandle, type SyncLockShape } from '@eedsh/system'
-
 /** Package installation service. */
 export interface PackageManagerShape {
   install(profileDir: string): Effect.Effect<void, PackageInstallFailure>
